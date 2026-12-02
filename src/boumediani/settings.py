@@ -4,7 +4,7 @@ from pathlib import Path
 from ipaddress import ip_network
 
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 
 environment_file = BASE_DIR / ".env"
 if environment_file.exists():
@@ -76,7 +76,7 @@ ROOT_URLCONF = "boumediani.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "templates"],
+        "DIRS": [BASE_DIR / "src" / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [

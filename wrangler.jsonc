@@ -1,15 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "boumediani-holding",
-  "main": "entry.py",
+  "main": "src/entry.py",
   "compatibility_date": "2026-07-29",
   "compatibility_flags": ["python_workers"],
   "find_additional_modules": true,
   "rules": [
-    {
-      "type": "PythonModule",
-      "globs": ["boumediani/**/*.py", "sitecore/**/*.py"]
-    },
     {
       "type": "Text",
       "globs": ["templates/**/*.html", "sitecore/templates/**/*.html"]

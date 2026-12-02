@@ -48,8 +48,8 @@ labelled users can sign in to `/admin/login/`.
 ## Deploy to Cloudflare Workers
 
 This repository deploys Django to **Cloudflare Workers using Python Workers**.
-It is not a Pages Functions project. The Wrangler configuration points to the
-Python WSGI entry point and serves collected static files from `staticfiles/`.
+It is not a Pages Functions project. The Worker source and Django packages live
+under `src/`, and Wrangler serves collected static files from `staticfiles/`.
 
 In the Cloudflare Workers build settings, replace `npx wrangler deploy` with:
 
@@ -58,12 +58,12 @@ python -m pip install uv && uv sync --group dev && uv run python scripts/deploy.
 ```
 
 The deploy script collects Django static files and then runs `pywrangler deploy`.
-The Python Workers toolchain requires Python 3.13 or later and Node.js. Wrangler
-includes Python modules only from `boumediani/` and `sitecore/`, plus Django
-templates from `templates/` and `sitecore/templates/`; this keeps local virtual
-environments out of the Worker bundle. The `python_modules.exclude` setting
-applies only to vendored modules under `python_modules/`. Wrangler configuration
-stores the non-secret Appwrite endpoint and project ID. In the Worker's
+The Python Workers toolchain requires Python 3.13 or later and Node.js. The
+Worker entry point is in `src/`, so Wrangler scans that source tree instead of
+the repository root and does not bundle the root-level build virtual
+environments. The `python_modules.exclude` setting applies only to vendored
+modules under `python_modules/`. Wrangler configuration stores the non-secret
+Appwrite endpoint and project ID. In the Worker's
 **Settings → Variables and Secrets**, add these as secrets:
 
 - `APPWRITE_API_KEY`
@@ -137,8 +137,9 @@ the visitor sees an explicit notice.
 
 ```powershell
 python manage.py check
-python manage.py test
+python manage.py test sitecore.tests
 python manage.py collectstatic --noinput
+$env:PYTHONPATH = "src"
 waitress-serve --listen=*:8000 boumediani.wsgi:application
 ```
 
