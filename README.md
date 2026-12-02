@@ -59,8 +59,12 @@ python -m pip install uv && uv sync --group dev && uv run python scripts/deploy.
 
 The deploy script collects Django static files and then runs `pywrangler deploy`.
 The Python Workers toolchain requires Python 3.13 or later and Node.js. Wrangler
-configuration stores the non-secret Appwrite endpoint and project ID. In the
-Worker's **Settings → Variables and Secrets**, add these as secrets:
+includes Python modules only from `boumediani/` and `sitecore/`, plus Django
+templates from `templates/` and `sitecore/templates/`; this keeps local virtual
+environments out of the Worker bundle. The `python_modules.exclude` setting
+applies only to vendored modules under `python_modules/`. Wrangler configuration
+stores the non-secret Appwrite endpoint and project ID. In the Worker's
+**Settings → Variables and Secrets**, add these as secrets:
 
 - `APPWRITE_API_KEY`
 - `DJANGO_SECRET_KEY` (generate a separate long random value)

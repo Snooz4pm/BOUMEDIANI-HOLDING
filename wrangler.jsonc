@@ -4,6 +4,17 @@
   "main": "entry.py",
   "compatibility_date": "2026-07-29",
   "compatibility_flags": ["python_workers"],
+  "find_additional_modules": true,
+  "rules": [
+    {
+      "type": "PythonModule",
+      "globs": ["boumediani/**/*.py", "sitecore/**/*.py"]
+    },
+    {
+      "type": "Text",
+      "globs": ["templates/**/*.html", "sitecore/templates/**/*.html"]
+    }
+  ],
   "assets": {
     "directory": "./staticfiles",
     "binding": "ASSETS"
@@ -12,12 +23,7 @@
     "enabled": true
   },
   "python_modules": {
-    "exclude": [
-      "**/*.pyc",
-      ".venv/**",
-      ".venv-workers/**",
-      "staticfiles/**/*.py"
-    ]
+    "exclude": ["**/*.pyc"]
   },
   "vars": {
     "APPWRITE_ENDPOINT": "https://fra.cloud.appwrite.io/v1",
