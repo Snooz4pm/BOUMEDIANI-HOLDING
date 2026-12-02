@@ -2,7 +2,6 @@ import os
 import secrets
 from pathlib import Path
 from ipaddress import ip_network
-from urllib.parse import parse_qs, unquote, urlparse
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -15,8 +14,22 @@ if environment_file.exists():
             name, value = entry.split("=", 1)
             os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in {"true", "1", "yes"}
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or (
+if os.environ.get("BOUMEDIANI_CLOUDFLARE_WORKER") == "1":
+    from workers import env as worker_env
+else:
+    worker_env = None
+
+
+def _env(name, default=None):
+    if worker_env is not None:
+        value = getattr(worker_env, name, None)
+        if value is not None:
+            return value
+    return os.environ.get(name, default)
+
+
+DEBUG = _env("DJANGO_DEBUG", "True").lower() in {"true", "1", "yes"}
+SECRET_KEY = _env("DJANGO_SECRET_KEY") or (
     secrets.token_urlsafe(64) if DEBUG else ""
 )
 if not SECRET_KEY:
@@ -24,25 +37,21 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+    for host in _env("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
     if host.strip()
 ]
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
-    for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    for origin in _env("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
     if origin.strip()
 ]
 TRUSTED_PROXIES = [
     ip_network(cidr.strip(), strict=False)
-    for cidr in os.environ.get("DJANGO_TRUSTED_PROXIES", "").split(",")
+    for cidr in _env("DJANGO_TRUSTED_PROXIES", "").split(",")
     if cidr.strip()
 ]
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "sitecore",
@@ -51,12 +60,13 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "sitecore.middleware.AppwriteAvailabilityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "sitecore.auth.AppwriteAuthMiddleware",
     "sitecore.middleware.SiteLanguageMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "sitecore.middleware.AdminLoginRateLimitMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -72,7 +82,6 @@ TEMPLATES = [
             "context_processors": [
                 "django.template.context_processors.debug",
                 "django.template.context_processors.request",
-                "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
             ],
         },
@@ -81,41 +90,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "boumediani.wsgi.application"
 
-database_url = os.environ.get("DATABASE_URL", "").strip()
-if database_url:
-    parsed_database_url = urlparse(database_url)
-    if parsed_database_url.scheme not in {"postgres", "postgresql"}:
-        raise RuntimeError("DATABASE_URL must use the postgres or postgresql scheme.")
-    database_options = parse_qs(parsed_database_url.query)
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": unquote(parsed_database_url.path.lstrip("/")),
-            "USER": unquote(parsed_database_url.username or ""),
-            "PASSWORD": unquote(parsed_database_url.password or ""),
-            "HOST": parsed_database_url.hostname or "",
-            "PORT": parsed_database_url.port or "",
-            "OPTIONS": {
-                "sslmode": database_options.get("sslmode", ["require"])[0],
-                "connect_timeout": 10,
-            },
-        }
-    }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": os.environ.get("DATABASE_PATH", str(BASE_DIR / "db.sqlite3")),
-            "OPTIONS": {"timeout": 20},
-        }
-    }
-
-AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
-]
+# Django does not persist application records or sessions.
+DATABASES = {"default": {"ENGINE": "django.db.backends.dummy"}}
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Africa/Casablanca"
@@ -124,8 +100,6 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-MEDIA_ROOT = BASE_DIR / "media"
-MEDIA_URL = "/media/"
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
@@ -139,6 +113,7 @@ STORAGES = {
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/admin/login/"
+SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"
@@ -147,13 +122,20 @@ SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 X_FRAME_OPTIONS = "DENY"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 12 * 1024 * 1024
 
-EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
-EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
-EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True").lower() in {"true", "1", "yes"}
-EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "")
-NOTIFICATION_EMAIL = os.environ.get("NOTIFICATION_EMAIL", "")
+APPWRITE_ENDPOINT = _env("APPWRITE_ENDPOINT", "").rstrip("/")
+APPWRITE_PROJECT_ID = _env("APPWRITE_PROJECT_ID", "")
+APPWRITE_API_KEY = _env("APPWRITE_API_KEY", "")
+APPWRITE_DATABASE_ID = _env("APPWRITE_DATABASE_ID", "boumediani")
+APPWRITE_TABLE_ID = _env("APPWRITE_TABLE_ID", "records")
+APPWRITE_BUCKET_ID = _env("APPWRITE_BUCKET_ID", "property-images")
+
+EMAIL_HOST = _env("EMAIL_HOST", "")
+EMAIL_PORT = int(_env("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = _env("EMAIL_USE_TLS", "True").lower() in {"true", "1", "yes"}
+EMAIL_HOST_USER = _env("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = _env("EMAIL_HOST_PASSWORD", "")
+DEFAULT_FROM_EMAIL = _env("DEFAULT_FROM_EMAIL", "")
+NOTIFICATION_EMAIL = _env("NOTIFICATION_EMAIL", "")
 
 if not DEBUG:
     SECURE_SSL_REDIRECT = True
@@ -162,7 +144,7 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 31_536_000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
-    if os.environ.get("DJANGO_TRUST_PROXY_SSL_HEADER", "False").lower() in {
+    if _env("DJANGO_TRUST_PROXY_SSL_HEADER", "False").lower() in {
         "true",
         "1",
         "yes",

@@ -1,5 +1,35 @@
-{% extends "admin/base.html" %}
-{% block title %}{{ title }} | BOUMEDIANI HOLDING{% endblock %}
-{% block branding %}
-  <h1 id="site-name"><a href="{% url 'staff-dashboard' %}">BOUMEDIANI HOLDING · Private operations</a></h1>
-{% endblock %}
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Private operations | BOUMEDIANI HOLDING{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'sitecore/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'sitecore/site.css' %}">
+</head>
+<body class="staff-area">
+  <header class="staff-bar">
+    <a class="brand" href="{% url 'staff-dashboard' %}">
+      <span><span class="brand-main">Boumediani</span><span class="brand-sub" style="display:block">Holding · Operations</span></span>
+    </a>
+    {% if staff_user %}
+      <nav aria-label="Staff navigation">
+        <a href="{% url 'staff-dashboard' %}">Dashboard</a>
+        <a href="{% url 'admin-home' %}">CRM records</a>
+        <a href="{% url 'home' %}">Public site</a>
+      </nav>
+      <span class="staff-identity">{{ staff_user.name|default:staff_user.email }}</span>
+      <form method="post" action="{% url 'admin-logout' %}">{% csrf_token %}<button class="staff-signout" type="submit">Sign out</button></form>
+    {% endif %}
+  </header>
+  {% if messages %}
+    <div class="message-stack shell" aria-live="polite">
+      {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+    </div>
+  {% endif %}
+  <main class="staff-main">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

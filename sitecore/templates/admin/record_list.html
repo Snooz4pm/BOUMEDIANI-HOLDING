@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% block title %}{{ label }} | BOUMEDIANI HOLDING{% endblock %}
+{% block content %}
+<section class="staff-content">
+  <a class="staff-back" href="{% url 'admin-home' %}">← CRM records</a>
+  <div class="staff-heading">
+    <div><div class="eyebrow">APPWRITE DATABASE</div><h1>{{ label }}</h1></div>
+    <a class="btn" href="{% url 'admin-record-new' kind %}">Add record</a>
+  </div>
+  <div class="staff-record-list">
+    {% for record in records %}
+      <article class="staff-record-row">
+        <div>
+          <strong>{{ record.display_name }}</strong>
+          <span>{{ record.summary }}</span>
+        </div>
+        <a class="text-link" href="{% url 'admin-record-edit' kind record.id %}">View / edit</a>
+      </article>
+    {% empty %}
+      <p class="empty-state">No records yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

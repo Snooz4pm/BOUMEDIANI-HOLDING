@@ -1,13 +1,9 @@
-import uuid
-import builtins
+from dataclasses import dataclass
+from datetime import datetime
 from decimal import Decimal
 
-from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.core.validators import FileExtensionValidator, MinValueValidator
-from django.db import models
-from django.utils import timezone
-from django.utils.text import slugify
+from django.core.validators import FileExtensionValidator
 
 
 PROPERTY_TYPES = [
@@ -20,281 +16,230 @@ PROPERTY_TYPES = [
 ]
 
 
-def property_image_path(instance, filename):
-    extension = filename.rsplit(".", 1)[-1].lower()
-    return f"properties/{uuid.uuid4().hex}.{extension}"
+class Property:
+    class Availability:
+        AVAILABLE = "available"
+        UNDER_OFFER = "under_offer"
+        SOLD = "sold"
+        RENTED = "rented"
 
+        choices = [
+            (AVAILABLE, "Available"),
+            (UNDER_OFFER, "Under offer"),
+            (SOLD, "Sold"),
+            (RENTED, "Rented"),
+        ]
 
-def validate_image_size(image):
-    if image.size > 8 * 1024 * 1024:
-        raise ValidationError("Each image must be 8 MB or smaller.")
+    class Publication:
+        DRAFT = "draft"
+        PENDING = "pending_review"
+        PUBLISHED = "published"
+        ARCHIVED = "archived"
 
+    def __init__(self, *, id="", images=None, **values):
+        self.id = id
+        self.images = list(images or [])
+        self.reference = values.get("reference", "")
+        self.title = values.get("title", "")
+        self.slug = values.get("slug", "")
+        self.description = values.get("description", "")
+        self.property_type = values.get("property_type", "other")
+        self.location = values.get("location", "")
+        price = values.get("price")
+        self.price = Decimal(str(price)) if price not in (None, "") else None
+        self.price_on_request = bool(values.get("price_on_request", True))
+        self.land_area_sqm = values.get("land_area_sqm")
+        self.built_area_sqm = values.get("built_area_sqm")
+        self.bedrooms = values.get("bedrooms")
+        self.bathrooms = values.get("bathrooms")
+        self.availability = values.get("availability", self.Availability.AVAILABLE)
+        self.publication_status = values.get("publication_status", self.Publication.DRAFT)
+        self.mandate_signed = bool(values.get("mandate_signed", False))
+        self.created_at = _date(values.get("created_at"))
+        self.updated_at = _date(values.get("updated_at"))
 
-class Property(models.Model):
-    class Availability(models.TextChoices):
-        AVAILABLE = "available", "Available"
-        UNDER_OFFER = "under_offer", "Under offer"
-        SOLD = "sold", "Sold"
-        RENTED = "rented", "Rented"
+    def get_property_type_display(self):
+        return dict(PROPERTY_TYPES).get(self.property_type, self.property_type)
 
-    class Publication(models.TextChoices):
-        DRAFT = "draft", "Draft"
-        PENDING = "pending_review", "Pending review"
-        PUBLISHED = "published", "Published"
-        ARCHIVED = "archived", "Archived"
-
-    reference = models.CharField(max_length=24, unique=True, blank=True)
-    title = models.CharField(max_length=180)
-    slug = models.SlugField(max_length=200, unique=True, blank=True)
-    description = models.TextField()
-    property_type = models.CharField(max_length=20, choices=PROPERTY_TYPES)
-    location = models.CharField(max_length=140)
-    price = models.DecimalField(
-        max_digits=14,
-        decimal_places=2,
-        null=True,
-        blank=True,
-        validators=[MinValueValidator(Decimal("0"))],
-    )
-    price_on_request = models.BooleanField(default=True)
-    land_area_sqm = models.PositiveIntegerField(null=True, blank=True)
-    built_area_sqm = models.PositiveIntegerField(null=True, blank=True)
-    bedrooms = models.PositiveSmallIntegerField(null=True, blank=True)
-    bathrooms = models.PositiveSmallIntegerField(null=True, blank=True)
-    availability = models.CharField(
-        max_length=20, choices=Availability.choices, default=Availability.AVAILABLE
-    )
-    publication_status = models.CharField(
-        max_length=20, choices=Publication.choices, default=Publication.DRAFT
-    )
-    mandate_signed = models.BooleanField(default=False)
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        ordering = ["-created_at"]
-        permissions = [("review_property", "Can review owner-submitted properties")]
-
-    def save(self, *args, **kwargs):
-        if not self.reference:
-            self.reference = f"BP-{timezone.now():%y%m}-{uuid.uuid4().hex[:8].upper()}"
-        if not self.slug:
-            base_slug = slugify(self.title)[:180] or "property"
-            self.slug = f"{base_slug}-{uuid.uuid4().hex[:6]}"
-        super().save(*args, **kwargs)
+    def get_availability_display(self):
+        return dict(self.Availability.choices).get(self.availability, self.availability)
 
     def __str__(self):
         return f"{self.reference} — {self.title}"
 
 
-class PropertyImage(models.Model):
-    property = models.ForeignKey(Property, on_delete=models.CASCADE, related_name="images")
-    image = models.ImageField(
-        upload_to=property_image_path,
-        validators=[FileExtensionValidator(["jpg", "jpeg", "png", "webp"]), validate_image_size],
-    )
-    alt_text = models.CharField(max_length=180, blank=True)
-    sort_order = models.PositiveSmallIntegerField(default=0)
+@dataclass
+class PropertyImage:
+    id: str
+    property_id: str
+    file_id: str
+    file_name: str
+    alt_text: str = ""
+    sort_order: int = 0
 
-    class Meta:
-        ordering = ["sort_order", "id"]
+    @property
+    def image(self):
+        return self
+
+    @property
+    def name(self):
+        return self.file_name
 
     def __str__(self):
-        return f"Image for {self.property.reference}"
+        return f"Image for property {self.property_id}"
 
 
-class Lead(models.Model):
-    class Category(models.TextChoices):
-        BUYER = "buyer", "Buyer"
-        SELLER = "seller", "Seller"
-        PARTNERSHIP = "partnership", "Partnership"
-        GENERAL = "general", "General"
-        BUSINESS = "business", "Business services"
+class Lead:
+    class Category:
+        BUYER = "buyer"
+        SELLER = "seller"
+        PARTNERSHIP = "partnership"
+        GENERAL = "general"
+        BUSINESS = "business"
 
-    class Status(models.TextChoices):
-        NEW = "new", "New"
-        CONTACTED = "contacted", "Contacted"
-        QUALIFIED = "qualified", "Qualified"
-        MEETING = "meeting", "Meeting"
-        ACTIVE = "active", "Mandate / active opportunity"
-        NEGOTIATION = "negotiation", "Negotiation"
-        WON = "closed_won", "Closed won"
-        LOST = "closed_lost", "Closed lost"
+        choices = [
+            (BUYER, "Buyer"),
+            (SELLER, "Seller"),
+            (PARTNERSHIP, "Partnership"),
+            (GENERAL, "General"),
+            (BUSINESS, "Business services"),
+        ]
 
-    reference = models.CharField(max_length=24, unique=True, blank=True)
-    contact_name = models.CharField(max_length=180)
-    email = models.EmailField()
-    phone = models.CharField(max_length=40, blank=True)
-    country = models.CharField(max_length=100, blank=True)
-    category = models.CharField(max_length=16, choices=Category.choices)
-    details = models.JSONField(default=dict, blank=True)
-    source = models.CharField(max_length=100, default="website")
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.NEW)
-    property = models.ForeignKey(
-        Property, on_delete=models.SET_NULL, null=True, blank=True, related_name="leads"
-    )
-    assigned_to = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="assigned_leads",
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    class Status:
+        NEW = "new"
+        CONTACTED = "contacted"
+        QUALIFIED = "qualified"
+        MEETING = "meeting"
+        ACTIVE = "active"
+        NEGOTIATION = "negotiation"
+        WON = "closed_won"
+        LOST = "closed_lost"
 
-    class Meta:
-        ordering = ["-created_at"]
+        choices = [
+            (NEW, "New"),
+            (CONTACTED, "Contacted"),
+            (QUALIFIED, "Qualified"),
+            (MEETING, "Meeting"),
+            (ACTIVE, "Mandate / active opportunity"),
+            (NEGOTIATION, "Negotiation"),
+            (WON, "Closed won"),
+            (LOST, "Closed lost"),
+        ]
 
-    def save(self, *args, **kwargs):
-        if not self.reference:
-            self.reference = f"BP-L{timezone.now():%y%m}-{uuid.uuid4().hex[:8].upper()}"
-        super().save(*args, **kwargs)
+    def __init__(self, *, id="", **values):
+        self.id = id
+        self.reference = values.get("reference", "")
+        self.contact_name = values.get("contact_name", "")
+        self.email = values.get("email", "")
+        self.phone = values.get("phone", "")
+        self.country = values.get("country", "")
+        self.category = values.get("category", self.Category.GENERAL)
+        self.details = values.get("details", {})
+        self.source = values.get("source", "website")
+        self.status = values.get("status", self.Status.NEW)
+        self.property_id = values.get("property_id")
+        self.assigned_to = values.get("assigned_to")
+        self.created_at = _date(values.get("created_at"))
+        self.updated_at = _date(values.get("updated_at"))
+
+    def get_category_display(self):
+        return dict(self.Category.choices).get(self.category, self.category)
 
     def __str__(self):
         return f"{self.reference} — {self.contact_name}"
 
 
-class Activity(models.Model):
-    lead = models.ForeignKey(Lead, on_delete=models.CASCADE, related_name="activities")
-    activity_type = models.CharField(max_length=40)
-    notes = models.TextField()
-    created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-created_at"]
-
-    def __str__(self):
-        return f"{self.activity_type} — {self.lead.reference}"
+@dataclass
+class Activity:
+    id: str
+    lead_id: str
+    activity_type: str
+    notes: str
+    created_by: str = ""
+    created_at: datetime | None = None
 
 
-class Task(models.Model):
-    class Status(models.TextChoices):
-        OPEN = "open", "Open"
-        IN_PROGRESS = "in_progress", "In progress"
-        DONE = "done", "Done"
-        CANCELLED = "cancelled", "Cancelled"
+class Task:
+    class Status:
+        OPEN = "open"
+        IN_PROGRESS = "in_progress"
+        DONE = "done"
+        CANCELLED = "cancelled"
 
-    title = models.CharField(max_length=180)
-    description = models.TextField(blank=True)
-    lead = models.ForeignKey(
-        Lead, on_delete=models.CASCADE, null=True, blank=True, related_name="tasks"
-    )
-    property = models.ForeignKey(
-        Property, on_delete=models.CASCADE, null=True, blank=True, related_name="tasks"
-    )
-    due_at = models.DateTimeField(null=True, blank=True)
-    status = models.CharField(max_length=16, choices=Status.choices, default=Status.OPEN)
-    assigned_to = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="assigned_tasks",
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["due_at", "-created_at"]
+    def __init__(self, *, id="", **values):
+        self.id = id
+        self.title = values.get("title", "")
+        self.description = values.get("description", "")
+        self.lead_id = values.get("lead_id")
+        self.property_id = values.get("property_id")
+        self.due_at = _date(values.get("due_at"))
+        self.status = values.get("status", self.Status.OPEN)
+        self.assigned_to = values.get("assigned_to")
+        self.created_at = _date(values.get("created_at"))
 
     def __str__(self):
         return self.title
 
 
-class Partner(models.Model):
-    class Status(models.TextChoices):
-        PROSPECT = "prospect", "Prospect"
-        ACTIVE = "active", "Active"
-        INACTIVE = "inactive", "Inactive"
+class Partner:
+    class Status:
+        PROSPECT = "prospect"
+        ACTIVE = "active"
+        INACTIVE = "inactive"
 
-    organisation = models.CharField(max_length=180)
-    contact_name = models.CharField(max_length=180, blank=True)
-    email = models.EmailField(blank=True)
-    phone = models.CharField(max_length=40, blank=True)
-    partner_type = models.CharField(max_length=80)
-    relationship_status = models.CharField(
-        max_length=12, choices=Status.choices, default=Status.PROSPECT
-    )
-    notes = models.TextField(blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    def __init__(self, *, id="", **values):
+        self.id = id
+        self.organisation = values.get("organisation", "")
+        self.contact_name = values.get("contact_name", "")
+        self.email = values.get("email", "")
+        self.phone = values.get("phone", "")
+        self.partner_type = values.get("partner_type", "")
+        self.relationship_status = values.get("relationship_status", self.Status.PROSPECT)
+        self.notes = values.get("notes", "")
+        self.created_at = _date(values.get("created_at"))
 
     def __str__(self):
         return self.organisation
 
 
-class Article(models.Model):
-    class Status(models.TextChoices):
-        DRAFT = "draft", "Draft"
-        PUBLISHED = "published", "Published"
-        ARCHIVED = "archived", "Archived"
+class Article:
+    class Status:
+        DRAFT = "draft"
+        PUBLISHED = "published"
+        ARCHIVED = "archived"
 
-    title = models.CharField(max_length=180)
-    slug = models.SlugField(max_length=200, unique=True, blank=True)
-    language = models.CharField(
-        max_length=2, choices=[("en", "English"), ("fr", "French")], default="en"
-    )
-    summary = models.CharField(max_length=320)
-    body = models.TextField()
-    status = models.CharField(max_length=12, choices=Status.choices, default=Status.DRAFT)
-    published_at = models.DateTimeField(null=True, blank=True)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-published_at", "-created_at"]
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            base_slug = slugify(self.title)[:180] or "insight"
-            self.slug = f"{base_slug}-{uuid.uuid4().hex[:6]}"
-        if self.status == self.Status.PUBLISHED and not self.published_at:
-            self.published_at = timezone.now()
-        super().save(*args, **kwargs)
+    def __init__(self, *, id="", **values):
+        self.id = id
+        self.title = values.get("title", "")
+        self.slug = values.get("slug", "")
+        self.language = values.get("language", "en")
+        self.summary = values.get("summary", "")
+        self.body = values.get("body", "")
+        self.status = values.get("status", self.Status.DRAFT)
+        self.published_at = _date(values.get("published_at"))
+        self.created_at = _date(values.get("created_at"))
 
     def __str__(self):
         return self.title
 
 
-class FinancialRecord(models.Model):
-    title = models.CharField(max_length=180)
-    lead = models.ForeignKey(
-        Lead, on_delete=models.SET_NULL, null=True, blank=True, related_name="financial_records"
-    )
-    property = models.ForeignKey(
-        Property,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="financial_records",
-    )
-    proposed_fee = models.DecimalField(
-        max_digits=14, decimal_places=2, default=0, validators=[MinValueValidator(Decimal("0"))]
-    )
-    signed_commission = models.BooleanField(default=False)
-    deal_closed = models.BooleanField(default=False)
-    revenue_earned = models.DecimalField(
-        max_digits=14, decimal_places=2, default=0, validators=[MinValueValidator(Decimal("0"))]
-    )
-    invoices_issued = models.DecimalField(
-        max_digits=14, decimal_places=2, default=0, validators=[MinValueValidator(Decimal("0"))]
-    )
-    payments_received = models.DecimalField(
-        max_digits=14, decimal_places=2, default=0, validators=[MinValueValidator(Decimal("0"))]
-    )
-    direct_costs = models.DecimalField(
-        max_digits=14, decimal_places=2, default=0, validators=[MinValueValidator(Decimal("0"))]
-    )
-    notes = models.TextField(blank=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        verbose_name = "financial record"
-        verbose_name_plural = "financial records"
+class FinancialRecord:
+    def __init__(self, *, id="", **values):
+        self.id = id
+        self.title = values.get("title", "")
+        self.lead_id = values.get("lead_id")
+        self.property_id = values.get("property_id")
+        self.proposed_fee = _decimal(values.get("proposed_fee", 0))
+        self.signed_commission = bool(values.get("signed_commission", False))
+        self.deal_closed = bool(values.get("deal_closed", False))
+        self.revenue_earned = _decimal(values.get("revenue_earned", 0))
+        self.invoices_issued = _decimal(values.get("invoices_issued", 0))
+        self.payments_received = _decimal(values.get("payments_received", 0))
+        self.direct_costs = _decimal(values.get("direct_costs", 0))
+        self.notes = values.get("notes", "")
+        self.updated_at = _date(values.get("updated_at"))
 
     def clean(self):
-        super().clean()
         if self.revenue_earned > 0 and not (self.signed_commission and self.deal_closed):
             raise ValidationError(
                 {"revenue_earned": "Earned revenue requires a signed commission and a closed deal."}
@@ -304,22 +249,27 @@ class FinancialRecord(models.Model):
                 {"payments_received": "Payments received cannot exceed invoices issued."}
             )
 
-    @builtins.property
+    @property
     def outstanding_receivable(self):
-        return max(self.invoices_issued - self.payments_received, 0)
-
-    def save(self, *args, **kwargs):
-        self.full_clean()
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return self.title
+        return max(self.invoices_issued - self.payments_received, Decimal("0"))
 
 
-class SubmissionRateLimit(models.Model):
-    key = models.CharField(max_length=80, unique=True)
-    window_started_at = models.DateTimeField(default=timezone.now)
-    count = models.PositiveSmallIntegerField(default=0)
+def validate_image_size(image):
+    if image.size > 8 * 1024 * 1024:
+        raise ValidationError("Each image must be 8 MB or smaller.")
 
-    def __str__(self):
-        return self.key[:12]
+
+def validate_image_extension(image):
+    FileExtensionValidator(["jpg", "jpeg", "png", "webp"])(image)
+
+
+def _decimal(value):
+    return Decimal(str(value or 0))
+
+
+def _date(value):
+    if not value:
+        return None
+    if isinstance(value, datetime):
+        return value
+    return datetime.fromisoformat(str(value).replace("Z", "+00:00"))

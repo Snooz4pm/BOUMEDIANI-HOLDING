@@ -1,8 +1,9 @@
 # BOUMEDIANI HOLDING
 
-Premium property and commercial group website for Marrakech, with a persistent
-property catalogue, enquiry CRM and private operations area. The public design
-continues the existing charcoal, ivory and restrained editorial layout.
+Premium property and commercial group website for Marrakech. It keeps the
+existing charcoal, ivory and restrained editorial layout. Django renders the
+public pages; Appwrite Cloud provides authentication, application records and
+private property-image storage.
 
 ## Run locally (Windows)
 
@@ -12,114 +13,136 @@ Requirements: Python 3.10 or later.
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python manage.py migrate
-python manage.py createsuperuser
+Copy-Item .env.example .env
+```
+
+In the Appwrite Cloud console:
+
+1. Create a project, enable email/password authentication, and copy its project
+   ID and region endpoint into `.env`.
+2. Create a server API key with `databases.read`, `databases.write`,
+   `tables.read`, `tables.write`, `columns.write`, `rows.read`, `rows.write`,
+   `indexes.read`, `indexes.write`, `buckets.read`, `buckets.write`,
+   `files.read`, and `files.write` scopes. Keep this key server-side; never put
+   it in browser JavaScript or templates.
+3. Set `APPWRITE_API_KEY` in `.env`, generate a long random
+   `DJANGO_SECRET_KEY`, then provision the private database and image bucket:
+
+```powershell
+python manage.py provision_appwrite
+python manage.py check
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/`. The public site starts with no sample listings or
-fabricated metrics. The database is stored in `db.sqlite3` by default.
+`provision_appwrite` creates an Appwrite database, a private `records` table
+with `kind` and `payload` columns, and a private image bucket. The IDs can be
+changed with `APPWRITE_DATABASE_ID`, `APPWRITE_TABLE_ID`, and
+`APPWRITE_BUCKET_ID`. Public forms and staff workflows return an explicit
+service-unavailable response until valid Appwrite settings and resources exist.
 
-The private administration and CRM are at `http://127.0.0.1:8000/admin/`.
-The operations dashboard is at `http://127.0.0.1:8000/staff/dashboard/`.
-There is no public administrator registration; provision an administrator with
-`python manage.py createsuperuser`. Use Django groups and model permissions to
-grant staff access appropriate to their role.
+To grant staff access, create the user in the Appwrite console and add the
+`staff` label; use the `admin` label for an Appwrite project administrator.
+There is no public registration or staff-role escalation flow. Only staff-
+labelled users can sign in to `/admin/login/`.
+
+## Deploy to Cloudflare Workers
+
+This repository deploys Django to **Cloudflare Workers using Python Workers**.
+It is not a Pages Functions project. The Wrangler configuration points to the
+Python WSGI entry point and serves collected static files from `staticfiles/`.
+
+In the Cloudflare Workers build settings, replace `npx wrangler deploy` with:
+
+```sh
+python -m pip install uv && uv sync --group dev && uv run python scripts/deploy.py
+```
+
+The deploy script collects Django static files and then runs `pywrangler deploy`.
+The Python Workers toolchain requires Python 3.13 or later and Node.js. Wrangler
+configuration stores the non-secret Appwrite endpoint and project ID. In the
+Worker's **Settings → Variables and Secrets**, add these as secrets:
+
+- `APPWRITE_API_KEY`
+- `DJANGO_SECRET_KEY` (generate a separate long random value)
+
+Set `DJANGO_ALLOWED_HOSTS` to the exact `workers.dev` hostname Cloudflare assigns
+and any custom domain you attach. If you use a custom domain, set
+`DJANGO_CSRF_TRUSTED_ORIGINS` to its full HTTPS origin, for example
+`https://www.example.com`. Do not add API keys or Django secrets to `wrangler.jsonc`.
 
 ## Features
 
 - English/French public navigation, forms and page content.
-- Estate catalogue populated only by administrator-approved listings, with
-  property filters, detail pages and protected image delivery.
-- Buyer, seller, partnership and general enquiries stored in the database with
-  generated references; owner submissions remain pending until reviewed.
-- Private admin CRUD for properties, leads, tasks, activities, partners,
-  articles and internal financial records.
-- Financial validation prevents earned revenue from being recorded before a
-  deal is closed and commission is signed.
-- CSRF protection, Django password hashing/validation, staff-only admin access,
-  file-size/image validation, a hidden spam field and a database-backed
-  submission rate limit.
+- Property catalogue populated by approved listings, with filters, detail
+  pages and protected Appwrite Storage image delivery.
+- Buyer, seller, partnership and general enquiries stored in Appwrite with
+  generated references; owner submissions remain pending review.
+- Appwrite-authenticated private operations dashboard and CRM record editor.
+- Appwrite TablesDB records for properties, leads, tasks, activities, partners,
+  articles, financial records, rate limits and staff sessions.
+- Earned-revenue validation requires a signed commission and a closed deal.
+- CSRF protection, Appwrite-managed passwords and sessions, staff-label
+  authorization, image validation, spam honeypot and submission rate limits.
 - SEO metadata, `robots.txt`, XML sitemap and editable legal starter pages.
 
-## Routes and form operations
+Staff CRM records are edited in the private JSON record editor. Each record
+must be a JSON object; the editor validates essential property/article fields
+and financial constraints before saving. Property images are uploaded through
+the public owner-submission form and stored in the private Appwrite bucket.
 
-The public application is server-rendered HTML; it does not expose a public JSON
-API. Its main routes are:
+## Routes
 
 | Route | Purpose |
 | --- | --- |
 | `/` | Corporate homepage and published featured listings |
-| `/estate/` | Property catalogue; filters accept type, location, availability, price and bedrooms |
+| `/estate/` | Property catalogue and buyer/owner forms |
 | `/estate/<slug>/` | Published property detail |
 | `/services/`, `/about/`, `/partnerships/`, `/insights/`, `/contact/` | Public service and editorial pages |
 | `POST /enquiries/buyer/` | Save a buyer lead |
-| `POST /enquiries/property/` | Save a seller lead and a property pending admin review |
-| `POST /enquiries/partnership/` | Save a partnership lead and a prospect record |
+| `POST /enquiries/property/` | Save a seller lead and a property pending review |
+| `POST /enquiries/partnership/` | Save a partnership lead and prospect |
 | `POST /enquiries/general/` | Save a general enquiry |
-| `/admin/` | Authenticated Django administration and CRM |
+| `/admin/login/` | Appwrite staff sign-in |
 | `/staff/dashboard/` | Staff-only live operations and financial totals |
+| `/admin/` | Private CRM record editor |
 
-All public POST forms require CSRF tokens, validate server-side, apply a
-per-endpoint submission limit, and save to the configured database. The admin
-provides property publication/archive controls, lead pipeline/status/assignment
-fields, activity and task records, partner and article management, and internal
-financial tracking.
+## Configuration and security
 
-## Configuration
+`.env.example` lists supported variables. In production, set `DJANGO_DEBUG=False`,
+`DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS`, and the HTTPS/CSRF trusted origins.
+The application uses signed, HttpOnly Django cookies to hold an opaque session
+record ID; Appwrite session secrets stay in the private Appwrite database.
+Secure-cookie and HSTS settings are enabled when debug mode is disabled.
 
-`.env.example` lists supported variables. Copy it to `.env` and set a long,
-random `DJANGO_SECRET_KEY` before deployment. Local development defaults to
-SQLite and generates a temporary development key if none is set.
+The Appwrite API key is used only by the Django server for server-side database
+and storage operations. Staff login uses Appwrite email/password sessions, and
+the application checks the user's Appwrite labels on authenticated requests.
+The `records` table has no public permissions. The image bucket is private and
+files are delivered through a Django route that checks whether the listing is
+published before serving an image.
 
-Set `DJANGO_DEBUG=False` and configure `DJANGO_ALLOWED_HOSTS` and
-`DJANGO_SECRET_KEY` in production. Set `DATABASE_URL` to a PostgreSQL connection
-URL (including `sslmode=require` for Supabase); otherwise SQLite is used.
-The project includes WhiteNoise for collected static files and Waitress as a
-production WSGI server; for example, run
-`waitress-serve --listen=*:8000 boumediani.wsgi:application` behind HTTPS.
-Public forms allow up to five submissions per IP and endpoint per ten minutes;
-admin login allows ten attempts per IP per ten minutes. If running behind a
-reverse proxy, set `DJANGO_TRUSTED_PROXIES` to its exact CIDR ranges. Enable
-`DJANGO_TRUST_PROXY_SSL_HEADER=True` only when that trusted proxy overwrites
-`X-Forwarded-Proto` and direct access to Waitress is blocked.
-`EMAIL_HOST`, `DEFAULT_FROM_EMAIL` and `NOTIFICATION_EMAIL` enable SMTP
-notifications. Enquiries still persist if email is not configured, and the
-visitor sees an explicit notice.
+If running behind a reverse proxy, set `DJANGO_TRUSTED_PROXIES` to its exact
+CIDR ranges. Enable `DJANGO_TRUST_PROXY_SSL_HEADER=True` only when that trusted
+proxy overwrites `X-Forwarded-Proto` and direct access to Waitress is blocked.
 
-Uploaded images are stored under `media/` locally. Before production, configure
-durable, access-controlled media storage and backups, terminate HTTPS at the
-application or a trusted proxy, and review the legal starter pages with a
-qualified Moroccan professional. Do not commit `.env`, the database, or
-uploaded files.
+Optional SMTP delivery uses `EMAIL_HOST`, `DEFAULT_FROM_EMAIL`, and
+`NOTIFICATION_EMAIL`. Enquiries still persist if SMTP is not configured, and
+the visitor sees an explicit notice.
 
-## Database and checks
+## Checks and deployment
 
 ```powershell
-python manage.py makemigrations
-python manage.py migrate
 python manage.py check
 python manage.py test
 python manage.py collectstatic --noinput
+waitress-serve --listen=*:8000 boumediani.wsgi:application
 ```
 
-Schema migrations are committed in `sitecore/migrations/`. PostgreSQL can be
-used without changing application models by setting `DATABASE_URL`.
+The commands above are for local validation and serving. For Cloudflare, use
+the Workers build command in the deployment section. Configure Appwrite Cloud
+backups and retention, review the legal starter pages with a qualified Moroccan
+professional, and restrict API key scopes to those required above. Existing
+local SQLite files are no longer used by the application; business records and
+uploads belong in Appwrite.
 
-## Email setup
-
-When SMTP is configured, a new lead notification and a visitor receipt are sent.
-Without SMTP settings the lead is still stored and the site reports that email
-notifications are unavailable; it never claims an email was sent.
-
-## Current scope
-
-The public website, bilingual enquiry routes, property moderation, Django admin
-CRM, task/activity/partner/article/finance records and database-backed dashboard
-are implemented. Transactional mail requires provider credentials. Backups,
-production media storage, legal review and production deployment configuration
-remain operator tasks. SYNTRA is kept as proposed internal infrastructure, not
-advertised as a current public software product.
-
-The original standalone HTML file is retained as a design reference; the
-Django application is the current runnable website.
+The original standalone HTML file is retained as a design reference.

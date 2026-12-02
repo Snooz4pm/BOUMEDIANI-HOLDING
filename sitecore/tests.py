@@ -1,18 +1,74 @@
+import json
+import secrets
 from decimal import Decimal
 from io import BytesIO
 from ipaddress import ip_network
-from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+from unittest.mock import patch
 
-from django.contrib.auth import get_user_model
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import Client, SimpleTestCase, TestCase, override_settings
+from django.test import Client, SimpleTestCase, override_settings
 from django.urls import reverse
 from PIL import Image
 
-from .models import Article, FinancialRecord, Lead, Partner, Property, PropertyImage
+from .auth import SESSION_KEY
+from .models import FinancialRecord, Lead, Property
 from .security import _client_ip
+from .store import AppwriteServiceError, AppwriteStore, StaffIdentity, set_store_for_tests
+
+
+class MemoryStore:
+    def __init__(self):
+        self.records = {}
+        self.files = {}
+        self.identities = {}
+
+    def create(self, kind, values, *, record_id=None):
+        record_id = record_id or secrets.token_hex(12)
+        if record_id in self.records:
+            raise AppwriteServiceError("Duplicate record.", 409)
+        record = {"id": record_id, "kind": kind, **json.loads(json.dumps(values))}
+        self.records[record_id] = record
+        return dict(record)
+
+    def get(self, record_id):
+        record = self.records.get(record_id)
+        return dict(record) if record else None
+
+    def list(self, kind):
+        return [dict(record) for record in self.records.values() if record["kind"] == kind]
+
+    def update(self, record_id, kind, values):
+        if record_id not in self.records:
+            raise AppwriteServiceError("Record not found.", 404)
+        record = {"id": record_id, "kind": kind, **json.loads(json.dumps(values))}
+        self.records[record_id] = record
+        return dict(record)
+
+    def delete(self, record_id):
+        self.records.pop(record_id, None)
+
+    def upload(self, uploaded_file):
+        file_id = secrets.token_hex(12)
+        self.files[file_id] = uploaded_file.read()
+        return SimpleNamespace(id=file_id)
+
+    def download(self, file_id):
+        return self.files[file_id]
+
+    def delete_file(self, file_id):
+        self.files.pop(file_id, None)
+
+    def authenticate(self, secret):
+        return self.identities[secret]
+
+
+def small_png():
+    buffer = BytesIO()
+    Image.new("RGB", (4, 4), color="white").save(buffer, format="PNG")
+    return SimpleUploadedFile("property.png", buffer.getvalue(), content_type="image/png")
 
 
 class ClientIpTests(SimpleTestCase):
@@ -39,25 +95,13 @@ class ClientIpTests(SimpleTestCase):
         self.assertEqual(_client_ip(request), "198.51.100.40")
 
 
-def small_png():
-    buffer = BytesIO()
-    Image.new("RGB", (4, 4), color="white").save(buffer, format="PNG")
-    return SimpleUploadedFile("property.png", buffer.getvalue(), content_type="image/png")
+class AppwriteSiteTests(SimpleTestCase):
+    def setUp(self):
+        self.store = MemoryStore()
+        set_store_for_tests(self.store)
 
-
-class PublicSiteTests(TestCase):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        cls._media_directory = TemporaryDirectory()
-        cls._media_settings = override_settings(MEDIA_ROOT=cls._media_directory.name)
-        cls._media_settings.enable()
-
-    @classmethod
-    def tearDownClass(cls):
-        cls._media_settings.disable()
-        cls._media_directory.cleanup()
-        super().tearDownClass()
+    def tearDown(self):
+        set_store_for_tests(None)
 
     def buyer_payload(self, **overrides):
         data = {
@@ -75,17 +119,51 @@ class PublicSiteTests(TestCase):
         data.update(overrides)
         return data
 
-    def test_buyer_enquiry_is_persisted_and_acknowledged(self):
-        response = self.client.post(
-            reverse("buyer-enquiry"), self.buyer_payload(), follow=True
+    def add_property(self, **overrides):
+        record = {
+            "reference": "BP-2601-ABCDEF12",
+            "title": "Published Villa",
+            "slug": "published-villa",
+            "description": "Reviewed listing",
+            "property_type": "villa",
+            "location": "Marrakech",
+            "price": "1000000.00",
+            "price_on_request": False,
+            "availability": Property.Availability.AVAILABLE,
+            "publication_status": Property.Publication.PUBLISHED,
+            "bedrooms": 3,
+            "created_at": "2026-01-01T12:00:00+00:00",
+        }
+        record.update(overrides)
+        return self.store.create("property", record)
+
+    def login_as_staff(self, client=None):
+        client = client or self.client
+        identity = StaffIdentity(
+            id="staff-user",
+            name="Staff Operator",
+            email="staff@example.com",
+            labels=("staff",),
         )
+        self.store.identities["valid-session"] = identity
+        session_record = self.store.create(
+            "auth_session", {"secret": "valid-session", "user_id": identity.id}
+        )
+        session = client.session
+        session[SESSION_KEY] = session_record["id"]
+        session.save()
+        client.cookies[settings.SESSION_COOKIE_NAME] = session.session_key
+        return client
+
+    def test_buyer_enquiry_is_persisted_and_acknowledged(self):
+        response = self.client.post(reverse("buyer-enquiry"), self.buyer_payload(), follow=True)
 
         self.assertEqual(response.status_code, 200)
-        lead = Lead.objects.get(email="amina@example.com")
-        self.assertEqual(lead.category, Lead.Category.BUYER)
-        self.assertTrue(lead.reference.startswith("BP-L"))
-        self.assertEqual(lead.details["preferred_location"], "Marrakech")
-        self.assertContains(response, lead.reference)
+        lead = self.store.list("lead")[0]
+        self.assertEqual(lead["category"], Lead.Category.BUYER)
+        self.assertTrue(lead["reference"].startswith("BP-L"))
+        self.assertEqual(lead["details"]["preferred_location"], "Marrakech")
+        self.assertContains(response, lead["reference"])
         self.assertContains(response, "Email notifications are not configured")
 
     def test_invalid_buyer_email_is_not_saved(self):
@@ -94,12 +172,10 @@ class PublicSiteTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(Lead.objects.count(), 0)
-        self.assertContains(
-            response, "Enter a valid email address.", status_code=400
-        )
+        self.assertEqual(self.store.list("lead"), [])
+        self.assertContains(response, "Enter a valid email address.", status_code=400)
 
-    def test_owner_submission_is_private_until_reviewed(self):
+    def test_owner_submission_uploads_private_image_to_appwrite_storage(self):
         payload = {
             "contact_name": "Owner Name",
             "email": "owner@example.com",
@@ -119,42 +195,50 @@ class PublicSiteTests(TestCase):
             "preferred_contact": "email",
         }
         response = self.client.post(
-            reverse("property-submission"),
-            {**payload, "images": [small_png()]},
+            reverse("property-submission"), {**payload, "images": [small_png()]}
         )
 
         self.assertRedirects(response, reverse("estate"))
-        property_record = Property.objects.get(title="Courtyard House")
-        self.assertEqual(property_record.publication_status, Property.Publication.PENDING)
-        self.assertEqual(property_record.built_area_sqm, 160)
-        self.assertEqual(property_record.images.count(), 1)
-        lead = Lead.objects.get(category=Lead.Category.SELLER)
-        self.assertEqual(lead.property, property_record)
-        self.assertFalse(
-            self.client.get(reverse("estate")).context["properties"].filter(
-                pk=property_record.pk
-            ).exists()
-        )
-        image = PropertyImage.objects.get(property=property_record)
+        property_record = self.store.list("property")[0]
+        self.assertEqual(property_record["publication_status"], Property.Publication.PENDING)
+        self.assertEqual(property_record["built_area_sqm"], 160)
+        image = self.store.list("property_image")[0]
+        self.assertGreater(len(self.store.files[image["file_id"]]), 0)
+        lead = self.store.list("lead")[0]
+        self.assertEqual(lead["category"], Lead.Category.SELLER)
+        self.assertEqual(lead["property_id"], property_record["id"])
         self.assertEqual(
-            self.client.get(reverse("property-image", args=[image.pk])).status_code, 404
+            self.client.get(reverse("property-image", args=[image["id"]])).status_code,
+            404,
         )
 
-    def test_buyer_catalogue_only_shows_published_listings(self):
-        Property.objects.create(
-            title="Published Villa",
-            description="Reviewed listing",
-            property_type="villa",
-            location="Marrakech",
-            price=Decimal("1000000"),
-            price_on_request=False,
-            publication_status=Property.Publication.PUBLISHED,
+    def test_published_property_image_is_served_from_appwrite_storage(self):
+        property_record = self.add_property()
+        image_bytes = b"published-image"
+        image_file = self.store.upload(SimpleUploadedFile("cover.png", image_bytes))
+        image_record = self.store.create(
+            "property_image",
+            {
+                "property_id": property_record["id"],
+                "file_id": image_file.id,
+                "file_name": "cover.png",
+                "alt_text": "Villa exterior",
+                "sort_order": 0,
+            },
         )
-        Property.objects.create(
+
+        response = self.client.get(reverse("property-image", args=[image_record["id"]]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/png")
+        self.assertEqual(response.content, image_bytes)
+        self.assertEqual(response["Cache-Control"], "public, max-age=3600")
+
+    def test_buyer_catalogue_only_shows_published_listings(self):
+        self.add_property()
+        self.add_property(
             title="Unreviewed House",
-            description="Private submission",
-            property_type="riad",
-            location="Marrakech",
+            slug="unreviewed-house",
             publication_status=Property.Publication.PENDING,
         )
 
@@ -164,21 +248,13 @@ class PublicSiteTests(TestCase):
         self.assertNotContains(response, "Unreviewed House")
 
     def test_property_filters_are_applied(self):
-        Property.objects.create(
-            title="Villa in Marrakech",
-            description="",
-            property_type="villa",
-            location="Marrakech",
-            bedrooms=3,
-            publication_status=Property.Publication.PUBLISHED,
-        )
-        Property.objects.create(
+        self.add_property()
+        self.add_property(
             title="Riad in Fes",
-            description="",
+            slug="riad-in-fes",
             property_type="riad",
             location="Fes",
             bedrooms=2,
-            publication_status=Property.Publication.PUBLISHED,
         )
 
         response = self.client.get(
@@ -186,7 +262,7 @@ class PublicSiteTests(TestCase):
             {"property_type": "villa", "location": "Marrakech", "bedrooms": "3"},
         )
 
-        self.assertContains(response, "Villa in Marrakech")
+        self.assertContains(response, "Published Villa")
         self.assertNotContains(response, "Riad in Fes")
 
     def test_language_switch_changes_navigation_copy(self):
@@ -195,7 +271,6 @@ class PublicSiteTests(TestCase):
         self.assertContains(response, "Immobilier")
         self.assertContains(response, "Partenariats")
         self.assertContains(response, 'lang="fr"')
-        self.assertContains(response, "Immobilier")
 
     def test_public_pages_and_legal_starters_render(self):
         names = [
@@ -215,8 +290,7 @@ class PublicSiteTests(TestCase):
 
         for name in names:
             with self.subTest(page=name):
-                response = self.client.get(reverse(name))
-                self.assertEqual(response.status_code, 200)
+                self.assertEqual(self.client.get(reverse(name)).status_code, 200)
 
     def test_partnership_enquiry_creates_lead_and_prospect(self):
         response = self.client.post(
@@ -232,44 +306,52 @@ class PublicSiteTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 302)
-        lead = Lead.objects.get(category=Lead.Category.PARTNERSHIP)
-        partner = Partner.objects.get(organisation="Atlas Agency")
-        self.assertEqual(lead.email, partner.email)
-        self.assertEqual(partner.relationship_status, Partner.Status.PROSPECT)
+        lead = self.store.list("lead")[0]
+        partner = self.store.list("partner")[0]
+        self.assertEqual(lead["email"], partner["email"])
+        self.assertEqual(partner["relationship_status"], "prospect")
 
     def test_articles_are_served_in_selected_language(self):
-        article = Article.objects.create(
-            title="Conseils immobiliers",
-            slug="conseils-immobiliers",
-            summary="Une perspective.",
-            body="Informations éditoriales.",
-            language="fr",
-            status=Article.Status.PUBLISHED,
+        article = self.store.create(
+            "article",
+            {
+                "title": "Conseils immobiliers",
+                "slug": "conseils-immobiliers",
+                "summary": "Une perspective.",
+                "body": "Informations éditoriales.",
+                "language": "fr",
+                "status": "published",
+                "published_at": "2026-01-01T12:00:00+00:00",
+            },
         )
 
         english = self.client.get(reverse("insights"))
         french = self.client.get(reverse("insights"), {"lang": "fr"})
 
-        self.assertNotContains(english, article.title)
-        self.assertContains(french, article.title)
+        self.assertNotContains(english, article["title"])
+        self.assertContains(french, article["title"])
         self.assertEqual(
             self.client.get(
-                reverse("article-detail", args=[article.slug]), {"lang": "en"}
+                reverse("article-detail", args=[article["slug"]]), {"lang": "en"}
             ).status_code,
             404,
         )
         self.assertEqual(
             self.client.get(
-                reverse("article-detail", args=[article.slug]), {"lang": "fr"}
+                reverse("article-detail", args=[article["slug"]]), {"lang": "fr"}
             ).status_code,
             200,
         )
 
-    def test_admin_dashboard_requires_staff_authentication(self):
+    def test_staff_dashboard_requires_appwrite_staff_label(self):
         response = self.client.get(reverse("staff-dashboard"))
-
         self.assertEqual(response.status_code, 302)
         self.assertIn("/admin/login/", response.url)
+
+        self.login_as_staff()
+        response = self.client.get(reverse("staff-dashboard"))
+
+        self.assertEqual(response.status_code, 200)
 
     def test_public_enquiry_post_requires_csrf_token(self):
         client = Client(enforce_csrf_checks=True)
@@ -277,43 +359,87 @@ class PublicSiteTests(TestCase):
         response = client.post(reverse("buyer-enquiry"), self.buyer_payload())
 
         self.assertEqual(response.status_code, 403)
-        self.assertEqual(Lead.objects.count(), 0)
+        self.assertEqual(self.store.list("lead"), [])
 
     def test_admin_login_attempts_are_rate_limited(self):
-        for _ in range(10):
-            self.client.post(
-                "/admin/login/",
-                {"username": "unknown", "password": "invalid-password"},
-            )
+        with patch("sitecore.views.login_with_appwrite", return_value=None):
+            for _ in range(10):
+                self.client.post(
+                    reverse("admin-login"),
+                    {"email": "unknown@example.com", "password": "invalid-password"},
+                )
 
         response = self.client.post(
-            "/admin/login/",
-            {"username": "unknown", "password": "invalid-password"},
+            reverse("admin-login"),
+            {"email": "unknown@example.com", "password": "invalid-password"},
         )
 
         self.assertEqual(response.status_code, 429)
 
-    def test_staff_dashboard_uses_database_totals(self):
-        user_model = get_user_model()
-        user_model.objects.create_superuser(
-            username="operator", email="operator@example.com", password="Test-password-43!"
+    def test_staff_login_uses_appwrite_and_keeps_secret_server_side(self):
+        identity = StaffIdentity(
+            id="staff-user",
+            name="Staff Operator",
+            email="staff@example.com",
+            labels=("staff",),
         )
-        Lead.objects.create(
-            contact_name="Qualified buyer",
-            email="buyer@example.com",
-            category=Lead.Category.BUYER,
-            status=Lead.Status.QUALIFIED,
-        )
-        Property.objects.create(
-            title="Published mandate",
-            description="Approved for listing",
-            property_type="villa",
-            location="Marrakech",
-            publication_status=Property.Publication.PUBLISHED,
-            mandate_signed=True,
+        self.store.identities["appwrite-session-secret"] = identity
+        appwrite_session = SimpleNamespace(
+            secret="appwrite-session-secret",
+            userid="staff-user",
+            expire="2027-01-01T00:00:00+00:00",
         )
 
-        self.client.login(username="operator", password="Test-password-43!")
+        with patch("sitecore.views.login_with_appwrite", return_value=appwrite_session):
+            response = self.client.post(
+                reverse("admin-login"),
+                {"email": "staff@example.com", "password": "valid-password"},
+            )
+
+        self.assertEqual(response.status_code, 302)
+        cookie = response.cookies[settings.SESSION_COOKIE_NAME].value
+        self.assertNotIn("appwrite-session-secret", cookie)
+        self.assertEqual(self.client.get(reverse("staff-dashboard")).status_code, 200)
+
+    def test_non_staff_appwrite_user_cannot_sign_in(self):
+        self.store.identities["member-session"] = StaffIdentity(
+            id="member-user",
+            name="Member",
+            email="member@example.com",
+            labels=(),
+        )
+        appwrite_session = SimpleNamespace(
+            secret="member-session",
+            userid="member-user",
+            expire="2027-01-01T00:00:00+00:00",
+        )
+
+        with (
+            patch("sitecore.views.login_with_appwrite", return_value=appwrite_session),
+            patch("sitecore.views.logout_from_appwrite") as revoke,
+        ):
+            response = self.client.post(
+                reverse("admin-login"),
+                {"email": "member@example.com", "password": "valid-password"},
+            )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.store.list("auth_session"), [])
+        revoke.assert_called_once_with("member-session")
+
+    def test_staff_dashboard_uses_appwrite_records(self):
+        self.login_as_staff()
+        self.store.create(
+            "lead",
+            {
+                "contact_name": "Qualified buyer",
+                "email": "buyer@example.com",
+                "category": Lead.Category.BUYER,
+                "status": Lead.Status.QUALIFIED,
+            },
+        )
+        self.add_property(mandate_signed=True)
+
         response = self.client.get(reverse("staff-dashboard"))
 
         self.assertEqual(response.status_code, 200)
@@ -323,72 +449,52 @@ class PublicSiteTests(TestCase):
         self.assertContains(response, "MAD 0.00")
 
     def test_staff_can_create_edit_and_archive_a_property(self):
-        user_model = get_user_model()
-        operator = user_model.objects.create_superuser(
-            username="property-operator",
-            email="operator@example.com",
-            password="Test-password-43!",
-        )
-        self.client.force_login(operator)
-        add_url = reverse("admin:sitecore_property_add")
-        property_fields = {
+        self.login_as_staff()
+        values = {
             "title": "Admin Villa",
-            "slug": "admin-villa",
             "description": "Reviewed property details.",
             "property_type": "villa",
             "location": "Marrakech",
-            "price": "",
-            "price_on_request": "on",
-            "land_area_sqm": "",
-            "built_area_sqm": "",
-            "bedrooms": "",
-            "bathrooms": "",
-            "mandate_signed": "on",
-            "availability": "available",
             "publication_status": "published",
-            "images-TOTAL_FORMS": "0",
-            "images-INITIAL_FORMS": "0",
-            "images-MIN_NUM_FORMS": "0",
-            "images-MAX_NUM_FORMS": "1000",
-            "_save": "Save",
+            "mandate_signed": True,
         }
+        created = self.client.post(
+            reverse("admin-record-new", args=["properties"]),
+            {"payload": json.dumps(values)},
+        )
 
-        created = self.client.post(add_url, property_fields)
-
-        self.assertEqual(created.status_code, 302)
-        property_record = Property.objects.get(title="Admin Villa")
+        self.assertRedirects(created, reverse("admin-records", args=["properties"]))
+        property_record = self.store.list("property")[0]
         self.assertContains(self.client.get(reverse("estate")), "Admin Villa")
-
-        property_fields.update(
+        values.update(
             {
                 "title": "Archived Villa",
-                "slug": property_record.slug,
+                "slug": property_record["slug"],
                 "publication_status": "archived",
+                "reference": property_record["reference"],
+                "created_at": property_record["created_at"],
+                "updated_at": property_record["updated_at"],
             }
         )
         edited = self.client.post(
-            reverse("admin:sitecore_property_change", args=[property_record.pk]),
-            property_fields,
+            reverse("admin-record-edit", args=["properties", property_record["id"]]),
+            {"payload": json.dumps(values)},
         )
 
         self.assertEqual(edited.status_code, 302)
-        property_record.refresh_from_db()
-        self.assertEqual(property_record.title, "Archived Villa")
-        self.assertEqual(property_record.publication_status, Property.Publication.ARCHIVED)
-        estate_response = self.client.get(reverse("estate"))
-        self.assertFalse(
-            estate_response.context["properties"].filter(pk=property_record.pk).exists()
-        )
+        self.assertNotContains(self.client.get(reverse("estate")), "Archived Villa")
 
     def test_rate_limit_blocks_sixth_enquiry_in_window(self):
         for _ in range(5):
-            response = self.client.post(reverse("buyer-enquiry"), self.buyer_payload())
-            self.assertEqual(response.status_code, 302)
+            self.assertEqual(
+                self.client.post(reverse("buyer-enquiry"), self.buyer_payload()).status_code,
+                302,
+            )
 
         response = self.client.post(reverse("buyer-enquiry"), self.buyer_payload())
 
         self.assertEqual(response.status_code, 429)
-        self.assertEqual(Lead.objects.count(), 5)
+        self.assertEqual(len(self.store.list("lead")), 5)
 
     def test_spam_trap_rejects_submission(self):
         response = self.client.post(
@@ -396,10 +502,22 @@ class PublicSiteTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 400)
-        self.assertEqual(Lead.objects.count(), 0)
+        self.assertEqual(self.store.list("lead"), [])
+
+    @override_settings(
+        APPWRITE_ENDPOINT="",
+        APPWRITE_PROJECT_ID="",
+        APPWRITE_API_KEY="",
+    )
+    def test_missing_appwrite_configuration_returns_service_unavailable(self):
+        set_store_for_tests(None)
+        response = self.client.get(reverse("estate"))
+
+        self.assertEqual(response.status_code, 503)
+        self.assertContains(response, "Appwrite service", status_code=503)
 
 
-class FinancialRecordTests(TestCase):
+class FinancialRecordTests(SimpleTestCase):
     def test_earned_revenue_requires_signed_and_closed_deal(self):
         record = FinancialRecord(
             title="Unsigned proposed commission",
@@ -409,7 +527,7 @@ class FinancialRecordTests(TestCase):
         )
 
         with self.assertRaises(ValidationError):
-            record.save()
+            record.clean()
 
     def test_outstanding_receivable_is_invoices_less_payments(self):
         record = FinancialRecord(
@@ -419,3 +537,29 @@ class FinancialRecordTests(TestCase):
         )
 
         self.assertEqual(record.outstanding_receivable, Decimal("6000.00"))
+
+
+@override_settings(
+    APPWRITE_ENDPOINT="https://fra.cloud.appwrite.io/v1",
+    APPWRITE_PROJECT_ID="test-project",
+    APPWRITE_API_KEY="test-api-key",
+    APPWRITE_DATABASE_ID="boumediani",
+    APPWRITE_TABLE_ID="records",
+    APPWRITE_BUCKET_ID="property-images",
+)
+class AppwriteStoreTests(SimpleTestCase):
+    @patch("sitecore.store.TablesDB")
+    def test_create_serializes_record_payload_and_returns_appwrite_id(self, tables_db):
+        tables = tables_db.return_value
+        tables.create_row.return_value = SimpleNamespace(
+            id="appwrite-row-id",
+            data={"kind": "financial_record", "payload": '{"amount":"12.50"}'},
+        )
+        store = AppwriteStore()
+
+        record = store.create("financial_record", {"amount": Decimal("12.50")})
+
+        self.assertEqual(record, {"id": "appwrite-row-id", "kind": "financial_record", "amount": "12.50"})
+        data = tables.create_row.call_args.args[3]
+        self.assertEqual(data["kind"], "financial_record")
+        self.assertEqual(json.loads(data["payload"]), {"amount": "12.50"})

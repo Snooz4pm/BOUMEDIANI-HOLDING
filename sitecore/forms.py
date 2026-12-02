@@ -3,7 +3,7 @@ import json
 from django import forms
 from django.core.serializers.json import DjangoJSONEncoder
 
-from .models import PROPERTY_TYPES, validate_image_size
+from .models import PROPERTY_TYPES, validate_image_extension, validate_image_size
 
 
 INPUT_CLASS = "form-control"
@@ -94,7 +94,7 @@ class PropertySubmissionForm(StyledForm):
     )
     images = MultiImageField(
         required=False,
-        validators=[validate_image_size],
+        validators=[validate_image_size, validate_image_extension],
         label="Supporting images (up to 5)",
     )
 
@@ -134,3 +134,17 @@ class GeneralEnquiryForm(StyledForm):
         label="Nature of enquiry",
     )
     message = forms.CharField(widget=forms.Textarea)
+
+
+class StaffLoginForm(forms.Form):
+    email = forms.EmailField(label="Email address")
+    password = forms.CharField(
+        label="Password",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = INPUT_CLASS

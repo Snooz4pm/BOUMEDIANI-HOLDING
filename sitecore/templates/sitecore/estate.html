@@ -18,7 +18,7 @@
     <div class="property-grid">
       {% for property in properties %}
         <article class="property-card">
-          {% with cover=property.images.first %}
+          {% with cover=property.images|first %}
             {% if cover %}<a class="property-cover" href="{% url 'property-detail' property.slug %}"><img src="{% url 'property-image' cover.id %}" alt="{{ cover.alt_text|default:property.title }}"></a>{% else %}<a class="property-cover property-cover-empty" href="{% url 'property-detail' property.slug %}"><span>BOUMEDIANI ESTATE</span></a>{% endif %}
           {% endwith %}
           <div class="property-card-body"><span class="tag">{{ property.get_property_type_display|t:language }} · {{ property.location }} · {{ property.get_availability_display|t:language }}</span><h2><a href="{% url 'property-detail' property.slug %}">{{ property.title }}</a></h2>

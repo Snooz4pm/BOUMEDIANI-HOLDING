@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% block title %}CRM records | BOUMEDIANI HOLDING{% endblock %}
+{% block content %}
+<section class="staff-content">
+  <div class="eyebrow">PRIVATE OPERATIONS</div>
+  <h1>CRM records</h1>
+  <p>Application records are stored in the configured Appwrite database.</p>
+  <div class="staff-record-grid">
+    {% for kind, details in record_types.items %}
+      <a class="staff-record-card" href="{% url 'admin-records' kind %}">
+        <span>{{ details.1 }}</span><b>View and manage →</b>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

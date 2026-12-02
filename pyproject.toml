@@ -1,0 +1,19 @@
+[project]
+name = "boumediani-holding"
+version = "0.1.0"
+description = "BOUMEDIANI HOLDING Django site deployed on Cloudflare Workers"
+requires-python = ">=3.13"
+dependencies = [
+    "Django>=5.2,<7.0",
+    "Pillow==11.3.0",
+    "appwrite==28.5.0",
+]
+
+[dependency-groups]
+dev = [
+    "workers-py",
+    "workers-runtime-sdk",
+]
+
+[tool.uv]
+package = false

@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+{% block title %}{% if record_id %}Edit{% else %}Add{% endif %} {{ label }} | BOUMEDIANI HOLDING{% endblock %}
+{% block content %}
+<section class="staff-content staff-editor">
+  <a class="staff-back" href="{% url 'admin-records' kind %}">← {{ label }}</a>
+  <div class="eyebrow">APPWRITE DATABASE</div>
+  <h1>{% if record_id %}Edit{% else %}Add{% endif %} {{ label|lower }}</h1>
+  <p>Edit the record as a JSON object. The database row ID is managed separately.</p>
+  {% if error_message %}<div class="staff-error" role="alert">{{ error_message }}</div>{% endif %}
+  <form method="post" class="staff-form">
+    {% csrf_token %}
+    <label for="payload">Record data (JSON)</label>
+    <textarea id="payload" name="payload" rows="24" spellcheck="false" required>{{ payload }}</textarea>
+    <button class="btn" type="submit">Save record</button>
+  </form>
+  {% if record_id %}
+    <form method="post" action="{% url 'admin-record-delete' kind record_id %}" class="staff-delete-form" onsubmit="return confirm('Delete this record permanently?')">
+      {% csrf_token %}<button class="text-link" type="submit">Delete record</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

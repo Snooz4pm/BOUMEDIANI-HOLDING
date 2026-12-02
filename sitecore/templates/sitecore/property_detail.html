@@ -6,9 +6,9 @@
 <section class="pg-head"><div class="shell"><a class="back-link" href="{% url 'estate' %}">← {{ "Back to property opportunities"|t:language }}</a><div class="eyebrow inverse">BOUMEDIANI ESTATE · {{ property.reference }}</div><h1>{{ property.title }}</h1><p>{{ property.location }} · {{ property.get_property_type_display|t:language }}</p></div></section>
 <section class="hm-sec shell property-detail-grid">
   <div>
-    {% if property.images.all %}
+    {% if property.images %}
       <div class="gallery">
-        {% for image in property.images.all %}<img src="{% url 'property-image' image.id %}" alt="{{ image.alt_text|default:property.title }}">{% endfor %}
+        {% for image in property.images %}<img src="{% url 'property-image' image.id %}" alt="{{ image.alt_text|default:property.title }}">{% endfor %}
       </div>
     {% else %}<div class="property-cover property-cover-empty detail-cover"><span>BOUMEDIANI ESTATE</span></div>{% endif %}
     <h2 class="section-title">{{ "Property details"|t:language }}</h2><p class="property-description">{{ property.description|linebreaksbr }}</p>

@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "boumediani-holding",
+  "main": "src/entry.py",
+  "compatibility_date": "2026-07-29",
+  "compatibility_flags": ["python_workers"],
+  "assets": {
+    "directory": "./staticfiles",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "APPWRITE_ENDPOINT": "https://fra.cloud.appwrite.io/v1",
+    "APPWRITE_PROJECT_ID": "6b0faaa1000c4859ec9e",
+    "DJANGO_DEBUG": "False"
+  }
+}

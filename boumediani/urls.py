@@ -1,10 +1,27 @@
-from django.contrib import admin
 from django.urls import path
 
 from sitecore import views
 
 urlpatterns = [
-    path("admin/", admin.site.urls),
+    path("admin/login/", views.admin_login, name="admin-login"),
+    path("admin/logout/", views.admin_logout, name="admin-logout"),
+    path("admin/", views.admin_home, name="admin-home"),
+    path("admin/records/<slug:kind>/", views.admin_records, name="admin-records"),
+    path(
+        "admin/records/<slug:kind>/new/",
+        views.admin_record_edit,
+        name="admin-record-new",
+    ),
+    path(
+        "admin/records/<slug:kind>/<str:record_id>/",
+        views.admin_record_edit,
+        name="admin-record-edit",
+    ),
+    path(
+        "admin/records/<slug:kind>/<str:record_id>/delete/",
+        views.admin_record_delete,
+        name="admin-record-delete",
+    ),
     path("staff/dashboard/", views.staff_dashboard, name="staff-dashboard"),
     path("", views.home, name="home"),
     path("estate/", views.estate, name="estate"),
@@ -22,7 +39,7 @@ urlpatterns = [
     path("enquiries/property/", views.property_submission, name="property-submission"),
     path("enquiries/partnership/", views.partnership_enquiry, name="partnership-enquiry"),
     path("enquiries/general/", views.general_enquiry, name="general-enquiry"),
-    path("property-images/<int:image_id>/", views.property_image, name="property-image"),
+    path("property-images/<str:image_id>/", views.property_image, name="property-image"),
     path("robots.txt", views.robots_txt, name="robots"),
     path("sitemap.xml", views.sitemap, name="sitemap"),
 ]

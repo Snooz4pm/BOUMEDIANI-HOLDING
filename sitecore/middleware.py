@@ -1,7 +1,19 @@
 from django.http import HttpResponse
+from django.utils.deprecation import MiddlewareMixin
 from django.utils import translation
 
 from .security import submission_allowed
+from .store import AppwriteServiceError
+
+
+class AppwriteAvailabilityMiddleware(MiddlewareMixin):
+    def process_exception(self, request, exception):
+        if isinstance(exception, AppwriteServiceError):
+            return HttpResponse(
+                "The Appwrite service is temporarily unavailable. Please try again later.",
+                status=503,
+            )
+        return None
 
 
 class SiteLanguageMiddleware:
