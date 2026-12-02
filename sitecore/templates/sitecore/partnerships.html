@@ -1,0 +1,17 @@
+{% extends "sitecore/base.html" %}
+{% load site_text %}
+{% block page_title %}{{ "Partnerships"|t:language }} | BOUMEDIANI HOLDING{% endblock %}
+{% block content %}
+<section class="pg-head"><div class="shell"><div class="eyebrow inverse">{{ "Partnerships"|t:language }}</div><h1>{{ "Work with us"|t:language }}</h1><p>{{ "We welcome conversations with agencies, developers, property professionals, concierge providers and commercial service partners."|t:language }}</p></div></section>
+<section class="hm-sec shell form-columns">
+  <div><div class="eyebrow">{{ "Potential collaboration"|t:language }}</div><div class="rows">
+    <article class="row"><span class="num">01</span><h2>{{ "Listing and buyer referrals"|t:language }}</h2></article>
+    <article class="row"><span class="num">02</span><h2>{{ "Property marketing and commercialisation"|t:language }}</h2></article>
+    <article class="row"><span class="num">03</span><h2>{{ "Coordinated project support"|t:language }}</h2></article>
+    <article class="row"><span class="num">04</span><h2>{{ "Professional service-provider introductions"|t:language }}</h2></article>
+  </div><p class="fine">{{ "No unconfirmed partner is presented as an official partner."|t:language }}</p></div>
+  <div class="contact-form"><h2>{{ "Submit a partnership enquiry"|t:language }}</h2><p class="sub">{{ "Tell us about your requirements and timeline."|t:language }}</p>
+    <form method="post" action="{% url 'partnership-enquiry' %}">{% csrf_token %}<div class="fields">{% include "sitecore/partials/form_fields.html" with form=form %}</div><button class="btn" type="submit">{{ "Send enquiry"|t:language }} ↗</button></form>
+  </div>
+</section>
+{% endblock %}

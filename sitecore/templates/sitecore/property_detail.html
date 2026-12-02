@@ -1,0 +1,25 @@
+{% extends "sitecore/base.html" %}
+{% load site_text %}
+{% block page_title %}{{ property.title }} | BOUMEDIANI ESTATE{% endblock %}
+{% block description %}{{ property.description|truncatechars:160 }}{% endblock %}
+{% block content %}
+<section class="pg-head"><div class="shell"><a class="back-link" href="{% url 'estate' %}">← {{ "Back to property opportunities"|t:language }}</a><div class="eyebrow inverse">BOUMEDIANI ESTATE · {{ property.reference }}</div><h1>{{ property.title }}</h1><p>{{ property.location }} · {{ property.get_property_type_display|t:language }}</p></div></section>
+<section class="hm-sec shell property-detail-grid">
+  <div>
+    {% if property.images.all %}
+      <div class="gallery">
+        {% for image in property.images.all %}<img src="{% url 'property-image' image.id %}" alt="{{ image.alt_text|default:property.title }}">{% endfor %}
+      </div>
+    {% else %}<div class="property-cover property-cover-empty detail-cover"><span>BOUMEDIANI ESTATE</span></div>{% endif %}
+    <h2 class="section-title">{{ "Property details"|t:language }}</h2><p class="property-description">{{ property.description|linebreaksbr }}</p>
+    <div class="property-facts">
+      {% if property.land_area_sqm %}<div><span>{{ "Land area"|t:language }}</span><b>{{ property.land_area_sqm }} m²</b></div>{% endif %}
+      {% if property.built_area_sqm %}<div><span>{{ "Built area"|t:language }}</span><b>{{ property.built_area_sqm }} m²</b></div>{% endif %}
+      {% if property.bedrooms %}<div><span>{{ "Bedrooms"|t:language }}</span><b>{{ property.bedrooms }}</b></div>{% endif %}
+      {% if property.bathrooms %}<div><span>{{ "Bathrooms"|t:language }}</span><b>{{ property.bathrooms }}</b></div>{% endif %}
+      <div><span>{{ "Availability"|t:language }}</span><b>{{ property.get_availability_display|t:language }}</b></div>
+    </div>
+  </div>
+  <aside class="property-aside"><div class="tag">{{ property.get_property_type_display|t:language }} · {{ property.location }}</div><h2>{% if property.price and not property.price_on_request %}MAD {{ property.price|floatformat:"0" }}{% else %}{{ "Price on request"|t:language }}{% endif %}</h2><p>{{ "Tell us about your requirements and timeline."|t:language }}</p><a class="btn" href="{% url 'estate' %}#buyer-enquiry">{{ "For buyers"|t:language }} ↗</a><p class="fine">Reference: {{ property.reference }}</p></aside>
+</section>
+{% endblock %}

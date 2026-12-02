@@ -1,0 +1,37 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Operations dashboard | BOUMEDIANI HOLDING{% endblock %}
+{% block content %}
+<div id="content-main">
+  <h1>Operations dashboard</h1>
+  <p>Current records only. Empty metrics are shown as zero.</p>
+  <div class="module">
+    <table>
+      <caption>Enquiries and operations</caption>
+      <tbody>
+        <tr><th scope="row">All leads</th><td>{{ lead_total }}</td></tr>
+        <tr><th scope="row">New enquiries</th><td>{{ new_enquiries }}</td></tr>
+        <tr><th scope="row">Qualified prospects</th><td>{{ qualified_prospects }}</td></tr>
+        <tr><th scope="row">Active buyer opportunities</th><td>{{ buyer_opportunities }}</td></tr>
+        <tr><th scope="row">Active seller opportunities</th><td>{{ seller_opportunities }}</td></tr>
+        <tr><th scope="row">Published property mandates</th><td>{{ active_mandates }}</td></tr>
+        <tr><th scope="row">Pending property reviews</th><td>{{ pending_properties }}</td></tr>
+        <tr><th scope="row">Completed transactions</th><td>{{ completed_transactions }}</td></tr>
+        <tr><th scope="row">Open follow-up tasks</th><td>{{ open_tasks }}</td></tr>
+        <tr><th scope="row">Partners</th><td>{{ partner_count }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="module">
+    <table>
+      <caption>Financial tracking · internal only</caption>
+      <tbody>
+        <tr><th scope="row">Revenue earned</th><td>MAD {{ revenue_earned|floatformat:2 }}</td></tr>
+        <tr><th scope="row">Invoices issued</th><td>MAD {{ invoices_issued|floatformat:2 }}</td></tr>
+        <tr><th scope="row">Payments received</th><td>MAD {{ payments_received|floatformat:2 }}</td></tr>
+        <tr><th scope="row">Outstanding receivables</th><td>MAD {{ outstanding_receivables|floatformat:2 }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><a class="button" href="{% url 'admin:index' %}">Manage CRM records</a></p>
+</div>
+{% endblock %}
