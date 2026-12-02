@@ -11,6 +11,14 @@
   "observability": {
     "enabled": true
   },
+  "python_modules": {
+    "exclude": [
+      "**/*.pyc",
+      ".venv/**",
+      ".venv-workers/**",
+      "staticfiles/**/*.py"
+    ]
+  },
   "vars": {
     "APPWRITE_ENDPOINT": "https://fra.cloud.appwrite.io/v1",
     "APPWRITE_PROJECT_ID": "6b0faaa1000c4859ec9e",
