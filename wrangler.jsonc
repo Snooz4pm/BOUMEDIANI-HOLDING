@@ -15,6 +15,7 @@
     "directory": "./staticfiles",
     "binding": "ASSETS"
   },
+  "keep_vars": true,
   "observability": {
     "enabled": true
   },
