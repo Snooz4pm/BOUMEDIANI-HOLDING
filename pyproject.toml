@@ -16,5 +16,8 @@ dev = [
     "workers-runtime-sdk",
 ]
 
+[tool.vercel]
+entrypoint = "src.boumediani.wsgi:application"
+
 [tool.uv]
 package = false
