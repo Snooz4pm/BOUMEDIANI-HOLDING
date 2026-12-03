@@ -7,18 +7,11 @@ if (menuButton && mobileNavigation) {
   const closeMenu = () => {
     mobileNavigation.classList.remove("open");
     menuButton.setAttribute("aria-expanded", "false");
-    menuButton.setAttribute("aria-label", menuButton.dataset.openLabel);
-    menuButton.textContent = "☰";
   };
 
   menuButton.addEventListener("click", () => {
     const isOpen = mobileNavigation.classList.toggle("open");
     menuButton.setAttribute("aria-expanded", String(isOpen));
-    menuButton.setAttribute(
-      "aria-label",
-      isOpen ? menuButton.dataset.closeLabel : menuButton.dataset.openLabel
-    );
-    menuButton.textContent = isOpen ? "×" : "☰";
     if (isOpen) {
       mobileNavigation.querySelector("a")?.focus();
     }

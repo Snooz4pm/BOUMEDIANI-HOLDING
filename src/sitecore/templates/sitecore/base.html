@@ -21,7 +21,7 @@
 <body>
 <a class="skip-link" href="#main-content">{{ "Skip to content"|t:language }}</a>
 <header class="topbar">
-  <a class="brand" href="{% url 'home' %}" aria-label="{{ 'BOUMEDIANI HOLDINGS home'|t:language }}">
+  <a class="brand" href="{% url 'home' %}">
     <svg viewBox="0 0 46 38" fill="none" aria-hidden="true"><path d="M2 32 13 19 19 25 29 7 36 20 44 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 36h42" stroke="currentColor" opacity=".35"/></svg>
     <span><span class="brand-main">Boumediani</span><span class="brand-sub" style="display:block">Holdings</span></span>
   </a>
@@ -38,7 +38,7 @@
       <span aria-hidden="true">/</span>
       <a href="?lang=fr" lang="fr" {% if language == "fr" %}aria-current="true"{% endif %}>FR</a>
     </div>
-    <button class="hamb" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="{{ 'Open menu'|t:language }}" data-open-label="{{ 'Open menu'|t:language }}" data-close-label="{{ 'Close menu'|t:language }}">☰</button>
+    <button class="hamb" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav">Menu</button>
   </div>
 </header>
 <nav class="mobile-nav" id="mobileNav" aria-label="{{ 'Mobile navigation'|t:language }}">

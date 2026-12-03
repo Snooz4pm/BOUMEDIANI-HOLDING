@@ -287,6 +287,9 @@ class AppwriteSiteTests(SimpleTestCase):
         self.assertIn(reverse("contact"), primary_navigation)
         self.assertNotIn(reverse("insights"), primary_navigation)
         self.assertContains(response, reverse("insights"))
+        menu_button = html.split('<button class="hamb"', 1)[1].split("</button>", 1)[0]
+        self.assertIn(">Menu", menu_button)
+        self.assertNotIn("aria-label", menu_button)
 
     def test_service_pages_present_external_divisions_without_internal_tools(self):
         response = self.client.get(reverse("services"))
