@@ -4,52 +4,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="{% block description %}{{ 'A premium property and commercial group based in Marrakech, Morocco.'|t:language }}{% endblock %}">
-  <meta property="og:title" content="{% block og_title %}BOUMEDIANI HOLDING{% endblock %}">
-  <meta property="og:description" content="{{ 'A premium property and commercial group based in Marrakech, Morocco.'|t:language }}">
+  <meta name="description" content="{% block description %}{{ 'BOUMEDIANI HOLDINGS coordinates private real estate, commercial development and client services from Marrakech, Morocco.'|t:language }}{% endblock %}">
+  <meta property="og:title" content="{% block og_title %}BOUMEDIANI HOLDINGS{% endblock %}">
+  <meta property="og:description" content="{{ 'BOUMEDIANI HOLDINGS coordinates private real estate, commercial development and client services from Marrakech, Morocco.'|t:language }}">
   <meta property="og:type" content="website">
-  <title>{% block page_title %}BOUMEDIANI HOLDING{% endblock %}</title>
+  <title>{% block page_title %}BOUMEDIANI HOLDINGS{% endblock %}</title>
   <link rel="canonical" href="{{ request.build_absolute_uri }}">
   <link rel="icon" type="image/svg+xml" href="{% static 'sitecore/favicon.svg' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'sitecore/site.css' %}">
+  <link rel="stylesheet" href="{% static 'sitecore/editorial.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
+<a class="skip-link" href="#main-content">{{ "Skip to content"|t:language }}</a>
 <header class="topbar">
-  <a class="brand" href="{% url 'home' %}" aria-label="{{ 'BOUMEDIANI HOLDING home'|t:language }}">
+  <a class="brand" href="{% url 'home' %}" aria-label="{{ 'BOUMEDIANI HOLDINGS home'|t:language }}">
     <svg viewBox="0 0 46 38" fill="none" aria-hidden="true"><path d="M2 32 13 19 19 25 29 7 36 20 44 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 36h42" stroke="currentColor" opacity=".35"/></svg>
-    <span><span class="brand-main">Boumediani</span><span class="brand-sub" style="display:block">Holding</span></span>
+    <span><span class="brand-main">Boumediani</span><span class="brand-sub" style="display:block">Holdings</span></span>
   </a>
-  <nav class="nav" id="desktopNav" aria-label="{{ 'Main navigation'|t:language }}">
-    <a class="{% if page == 'home' %}active{% endif %}" href="{% url 'home' %}">{{ "Home"|t:language }}</a>
-    <a class="{% if page == 'estate' %}active{% endif %}" href="{% url 'estate' %}">{{ "Estate"|t:language }}</a>
-    <a class="{% if page == 'services' %}active{% endif %}" href="{% url 'services' %}">{{ "Services"|t:language }}</a>
-    <a class="{% if page == 'about' %}active{% endif %}" href="{% url 'about' %}">{{ "About"|t:language }}</a>
-    <a class="{% if page == 'partnerships' %}active{% endif %}" href="{% url 'partnerships' %}">{{ "Partnerships"|t:language }}</a>
-    <a class="{% if page == 'insights' %}active{% endif %}" href="{% url 'insights' %}">{{ "Insights"|t:language }}</a>
-    <a class="{% if page == 'contact' %}active{% endif %}" href="{% url 'contact' %}">{{ "Contact"|t:language }}</a>
+  <nav class="nav primary-nav" id="desktopNav" aria-label="{{ 'Main navigation'|t:language }}">
+    <a class="{% if page == 'estate' %}active{% endif %}" href="{% url 'estate' %}"{% if page == 'estate' %} aria-current="page"{% endif %}>{{ "Real Estate"|t:language }}</a>
+    <a class="{% if page == 'partnerships' %}active{% endif %}" href="{% url 'partnerships' %}"{% if page == 'partnerships' %} aria-current="page"{% endif %}>{{ "Partnerships"|t:language }}</a>
+    <a class="{% if page == 'services' %}active{% endif %}" href="{% url 'services' %}"{% if page == 'services' %} aria-current="page"{% endif %}>{{ "Private Client Services"|t:language }}</a>
+    <a class="{% if page == 'about' %}active{% endif %}" href="{% url 'about' %}"{% if page == 'about' %} aria-current="page"{% endif %}>{{ "About"|t:language }}</a>
+    <a class="{% if page == 'contact' %}active{% endif %}" href="{% url 'contact' %}"{% if page == 'contact' %} aria-current="page"{% endif %}>{{ "Contact"|t:language }}</a>
   </nav>
   <div class="header-actions">
-    <div class="language-switch" aria-label="{{ 'Language'|t:language }}">
+    <div class="language-switch" role="group" aria-label="{{ 'Language'|t:language }}">
       <a href="?lang=en" lang="en" {% if language == "en" %}aria-current="true"{% endif %}>EN</a>
       <span aria-hidden="true">/</span>
       <a href="?lang=fr" lang="fr" {% if language == "fr" %}aria-current="true"{% endif %}>FR</a>
     </div>
-    <a class="btn desktop-cta" href="{% url 'contact' %}">{{ "Contact us"|t:language }}</a>
     <button class="hamb" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="{{ 'Open menu'|t:language }}" data-open-label="{{ 'Open menu'|t:language }}" data-close-label="{{ 'Close menu'|t:language }}">☰</button>
   </div>
 </header>
 <nav class="mobile-nav" id="mobileNav" aria-label="{{ 'Mobile navigation'|t:language }}">
-  <a href="{% url 'home' %}">{{ "Home"|t:language }}</a>
-  <a href="{% url 'estate' %}">{{ "Estate"|t:language }}</a>
-  <a href="{% url 'services' %}">{{ "Services"|t:language }}</a>
-  <a href="{% url 'about' %}">{{ "About"|t:language }}</a>
-  <a href="{% url 'partnerships' %}">{{ "Partnerships"|t:language }}</a>
-  <a href="{% url 'insights' %}">{{ "Insights"|t:language }}</a>
-  <a href="{% url 'contact' %}">{{ "Contact"|t:language }}</a>
+  <a href="{% url 'estate' %}"{% if page == 'estate' %} aria-current="page"{% endif %}>{{ "Real Estate"|t:language }}</a>
+  <a href="{% url 'partnerships' %}"{% if page == 'partnerships' %} aria-current="page"{% endif %}>{{ "Partnerships"|t:language }}</a>
+  <a href="{% url 'services' %}"{% if page == 'services' %} aria-current="page"{% endif %}>{{ "Private Client Services"|t:language }}</a>
+  <a href="{% url 'about' %}"{% if page == 'about' %} aria-current="page"{% endif %}>{{ "About"|t:language }}</a>
+  <a href="{% url 'contact' %}"{% if page == 'contact' %} aria-current="page"{% endif %}>{{ "Contact"|t:language }}</a>
 </nav>
 {% if messages %}
   <div class="message-stack shell" aria-live="polite">
@@ -58,19 +55,19 @@
     {% endfor %}
   </div>
 {% endif %}
-<main>{% block content %}{% endblock %}</main>
+<main id="main-content">{% block content %}{% endblock %}</main>
 <footer class="foot">
   <div class="shell foot-inner">
     <div>
       <a class="brand" href="{% url 'home' %}">
         <svg viewBox="0 0 46 38" fill="none" aria-hidden="true"><path d="M2 32 13 19 19 25 29 7 36 20 44 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 36h42" stroke="currentColor" opacity=".35"/></svg>
-        <span><span class="brand-main">Boumediani</span><span class="brand-sub" style="display:block">Holding</span></span>
+        <span><span class="brand-main">Boumediani</span><span class="brand-sub" style="display:block">Holdings</span></span>
       </a>
       <p class="footer-slogan">{{ "Building Value. Creating Legacy."|t:language }}</p>
     </div>
     <div class="foot-links">
-      <a href="{% url 'estate' %}">{{ "Estate"|t:language }}</a>
-      <a href="{% url 'services' %}">{{ "Services"|t:language }}</a>
+      <a href="{% url 'estate' %}">{{ "Real Estate"|t:language }}</a>
+      <a href="{% url 'services' %}">{{ "Private Client Services"|t:language }}</a>
       <a href="{% url 'about' %}">{{ "About"|t:language }}</a>
       <a href="{% url 'partnerships' %}">{{ "Partnerships"|t:language }}</a>
       <a href="{% url 'insights' %}">{{ "Insights"|t:language }}</a>
@@ -79,7 +76,7 @@
       <a href="{% url 'terms' %}">{{ "Terms of use"|t:language }}</a>
       <a href="{% url 'cookies' %}">{{ "Cookie policy"|t:language }}</a>
     </div>
-    <small>© {% now "Y" %} BOUMEDIANI HOLDING · {{ "Marrakech · Morocco"|t:language }}</small>
+    <small>© {% now "Y" %} BOUMEDIANI HOLDINGS · {{ "Marrakech · Morocco"|t:language }}</small>
   </div>
 </footer>
 <script src="{% static 'sitecore/site.js' %}" defer></script>

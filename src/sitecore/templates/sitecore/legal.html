@@ -1,12 +1,12 @@
 {% extends "sitecore/base.html" %}
 {% load site_text %}
-{% block page_title %}{{ legal_kind|title }} | BOUMEDIANI HOLDING{% endblock %}
+{% block page_title %}{{ legal_kind|title }} | BOUMEDIANI HOLDINGS{% endblock %}
 {% block content %}
 <section class="pg-head"><div class="shell"><div class="eyebrow inverse">{{ "Legal information"|t:language }}</div><h1>{% if legal_kind == "privacy" %}{{ "Privacy policy"|t:language }}{% elif legal_kind == "terms" %}{{ "Terms of use"|t:language }}{% else %}{{ "Cookie policy"|t:language }}{% endif %}</h1><p>{{ "Legal starter text — review required"|t:language }}</p></div></section>
 <section class="hm-sec shell legal-copy">
   <p class="notice">{{ "This page is an editable starting point and must be reviewed by a qualified Moroccan legal professional before publication."|t:language }}</p>
   {% if legal_kind == "privacy" %}
-    <p>{{ "BOUMEDIANI HOLDING uses enquiry details only to respond to requests and coordinate the requested service. Enquiries are stored in the private administration system with access limited to authorised staff."|t:language }}</p>
+    <p>{{ "BOUMEDIANI HOLDINGS uses enquiry details only to respond to requests and coordinate the requested service. Enquiries are stored in the private administration system with access limited to authorised staff."|t:language }}</p>
   {% elif legal_kind == "terms" %}
     <p>{{ "The public website provides information about property and commercial services. Listings are published only after review. Enquiries do not create a brokerage mandate, sale agreement or professional advisory relationship."|t:language }}</p>
     <p>{{ "The site does not provide regulated investment advice, hold client funds, or provide legal, accounting, engineering or other regulated professional services."|t:language }}</p>

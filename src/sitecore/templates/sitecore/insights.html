@@ -1,8 +1,8 @@
 {% extends "sitecore/base.html" %}
 {% load site_text %}
-{% block page_title %}{{ "Insights"|t:language }} | BOUMEDIANI HOLDING{% endblock %}
+{% block page_title %}{{ "Insights"|t:language }} | BOUMEDIANI HOLDINGS{% endblock %}
 {% block content %}
-<section class="pg-head"><div class="shell"><div class="eyebrow inverse">{{ "Ideas and information"|t:language }}</div><h1>{{ "Property and commercial perspectives from Marrakech."|t:language }}</h1><p>{{ "No fabricated statistics or unverified market research are published."|t:language }}</p></div></section>
+<section class="pg-head"><div class="shell"><div class="eyebrow inverse">{{ "Ideas and information"|t:language }}</div><h1>{{ "Property and commercial perspectives from Morocco."|t:language }}</h1><p>{{ "No fabricated statistics or unverified market research are published."|t:language }}</p></div></section>
 <section class="hm-sec shell">
   {% if articles %}<div class="article-grid">{% for article in articles %}
     <article class="article-card"><span class="tag">{% if article.published_at %}{{ article.published_at|date:"j F Y" }}{% endif %}</span><h2><a href="{% url 'article-detail' article.slug %}">{{ article.title }}</a></h2><p>{{ article.summary }}</p><a class="text-link" href="{% url 'article-detail' article.slug %}">{{ "Read more"|t:language }} ↗</a></article>

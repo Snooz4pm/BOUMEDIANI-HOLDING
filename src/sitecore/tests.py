@@ -272,6 +272,38 @@ class AppwriteSiteTests(SimpleTestCase):
         self.assertContains(response, "Partenariats")
         self.assertContains(response, 'lang="fr"')
 
+    def test_primary_navigation_keeps_insights_route_in_secondary_links(self):
+        response = self.client.get(reverse("home"))
+        html = response.content.decode()
+        primary_navigation = html.split('id="desktopNav"', 1)[1].split("</nav>", 1)[0]
+
+        self.assertContains(response, "Private property.")
+        self.assertContains(response, "Commercial perspective.")
+        self.assertContains(response, "A base in Marrakech.")
+        self.assertIn(reverse("estate"), primary_navigation)
+        self.assertIn(reverse("partnerships"), primary_navigation)
+        self.assertIn(reverse("services"), primary_navigation)
+        self.assertIn(reverse("about"), primary_navigation)
+        self.assertIn(reverse("contact"), primary_navigation)
+        self.assertNotIn(reverse("insights"), primary_navigation)
+        self.assertContains(response, reverse("insights"))
+
+    def test_service_pages_present_external_divisions_without_internal_tools(self):
+        response = self.client.get(reverse("services"))
+        home = self.client.get(reverse("home"))
+        estate = self.client.get(reverse("estate"))
+        partnerships = self.client.get(reverse("partnerships"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Private Client Services")
+        self.assertContains(response, "Commercial & Investment Coordination")
+        self.assertContains(estate, "Property, considered.")
+        self.assertContains(partnerships, "International agency relationships")
+        self.assertContains(home, "Marrakech is our primary operating base.")
+        self.assertNotContains(response, "BOUMEDIANI SIGNAL")
+        self.assertNotContains(response, "SYNTRA")
+        self.assertContains(response, "Independent professionals and institutions")
+
     def test_public_pages_and_legal_starters_render(self):
         names = [
             "home",

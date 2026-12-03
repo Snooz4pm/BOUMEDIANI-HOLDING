@@ -1,6 +1,6 @@
 {% extends "sitecore/base.html" %}
 {% load site_text %}
-{% block page_title %}{{ article.title }} | BOUMEDIANI HOLDING{% endblock %}
+{% block page_title %}{{ article.title }} | BOUMEDIANI HOLDINGS{% endblock %}
 {% block description %}{{ article.summary }}{% endblock %}
 {% block content %}
 <section class="pg-head"><div class="shell"><a class="back-link" href="{% url 'insights' %}">← {{ "Insights"|t:language }}</a><div class="eyebrow inverse">{{ article.published_at|date:"j F Y" }}</div><h1>{{ article.title }}</h1><p>{{ article.summary }}</p></div></section>

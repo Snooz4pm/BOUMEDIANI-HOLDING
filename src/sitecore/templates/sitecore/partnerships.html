@@ -1,15 +1,15 @@
 {% extends "sitecore/base.html" %}
 {% load site_text %}
-{% block page_title %}{{ "Partnerships"|t:language }} | BOUMEDIANI HOLDING{% endblock %}
+{% block page_title %}{{ "Partnerships"|t:language }} | BOUMEDIANI HOLDINGS{% endblock %}
 {% block content %}
-<section class="pg-head"><div class="shell"><div class="eyebrow inverse">{{ "Partnerships"|t:language }}</div><h1>{{ "Work with us"|t:language }}</h1><p>{{ "We welcome conversations with agencies, developers, property professionals, concierge providers and commercial service partners."|t:language }}</p></div></section>
+<section class="pg-head"><div class="shell"><div class="eyebrow inverse">{{ "Partnerships"|t:language }}</div><h1>{{ "Building the right relationships, here and across borders."|t:language }}</h1><p>{{ "We welcome conversations with international agencies, developers, institutional partners and independent service providers."|t:language }}</p></div></section>
 <section class="hm-sec shell form-columns">
-  <div><div class="eyebrow">{{ "Potential collaboration"|t:language }}</div><div class="rows">
-    <article class="row"><span class="num">01</span><h2>{{ "Listing and buyer referrals"|t:language }}</h2></article>
-    <article class="row"><span class="num">02</span><h2>{{ "Property marketing and commercialisation"|t:language }}</h2></article>
-    <article class="row"><span class="num">03</span><h2>{{ "Coordinated project support"|t:language }}</h2></article>
-    <article class="row"><span class="num">04</span><h2>{{ "Professional service-provider introductions"|t:language }}</h2></article>
-  </div><p class="fine">{{ "No unconfirmed partner is presented as an official partner."|t:language }}</p></div>
+  <div><div class="eyebrow">{{ "Partnerships & Business Development"|t:language }}</div><div class="rows">
+    <article class="row"><span class="num">01</span><h2>{{ "International agency relationships"|t:language }}</h2></article>
+    <article class="row"><span class="num">02</span><h2>{{ "Developer relationships"|t:language }}</h2></article>
+    <article class="row"><span class="num">03</span><h2>{{ "Commercial introductions"|t:language }}</h2></article>
+    <article class="row"><span class="num">04</span><h2>{{ "Local representation by agreement"|t:language }}</h2></article>
+  </div><p class="fine">{{ "Every introduction is scoped to the brief. No partner is presented as established until the relationship has been confirmed."|t:language }}</p></div>
   <div class="contact-form"><h2>{{ "Submit a partnership enquiry"|t:language }}</h2><p class="sub">{{ "Tell us about your requirements and timeline."|t:language }}</p>
     <form method="post" action="{% url 'partnership-enquiry' %}">{% csrf_token %}<div class="fields">{% include "sitecore/partials/form_fields.html" with form=form %}</div><button class="btn" type="submit">{{ "Send enquiry"|t:language }} ↗</button></form>
   </div>

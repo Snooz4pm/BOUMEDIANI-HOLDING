@@ -181,3 +181,6 @@ input[type=file].form-control{padding:9px}
 .staff-delete-form{margin-top:28px}.staff-delete-form button{border:0;background:none;color:#873f32;cursor:pointer}
 @media(max-width:850px){.staff-bar{flex-wrap:wrap}.staff-bar nav{order:3;width:100%;overflow:auto}.staff-record-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.staff-main{padding-top:28px}.staff-record-grid{grid-template-columns:1fr}.staff-heading{align-items:flex-start;flex-direction:column}.staff-identity{display:none}.staff-record-row{align-items:flex-start;flex-direction:column}}
+
+.staff-error{border-color:#d7d4ce;background:#ebe9e3;color:var(--ink);border-radius:0}
+.staff-delete-form button{color:var(--ink)}

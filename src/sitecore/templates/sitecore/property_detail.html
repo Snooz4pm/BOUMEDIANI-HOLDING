@@ -1,6 +1,6 @@
 {% extends "sitecore/base.html" %}
 {% load site_text %}
-{% block page_title %}{{ property.title }} | BOUMEDIANI ESTATE{% endblock %}
+{% block page_title %}{{ property.title }} | BOUMEDIANI HOLDINGS{% endblock %}
 {% block description %}{{ property.description|truncatechars:160 }}{% endblock %}
 {% block content %}
 <section class="pg-head"><div class="shell"><a class="back-link" href="{% url 'estate' %}">← {{ "Back to property opportunities"|t:language }}</a><div class="eyebrow inverse">BOUMEDIANI ESTATE · {{ property.reference }}</div><h1>{{ property.title }}</h1><p>{{ property.location }} · {{ property.get_property_type_display|t:language }}</p></div></section>

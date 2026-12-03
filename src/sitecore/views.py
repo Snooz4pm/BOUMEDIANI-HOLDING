@@ -133,7 +133,7 @@ def _notify_enquiry(lead):
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [settings.NOTIFICATION_EMAIL])
         send_mail(
             f"We received your enquiry — {lead.reference}",
-            f"Thank you for contacting BOUMEDIANI HOLDING. Your reference is {lead.reference}.",
+            f"Thank you for contacting BOUMEDIANI HOLDINGS. Your reference is {lead.reference}.",
             settings.DEFAULT_FROM_EMAIL,
             [lead.email],
         )

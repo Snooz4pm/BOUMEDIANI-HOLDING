@@ -1,10 +1,10 @@
 {% extends "sitecore/base.html" %}
 {% load site_text %}
-{% block page_title %}{{ "Contact"|t:language }} | BOUMEDIANI HOLDING{% endblock %}
+{% block page_title %}{{ "Contact"|t:language }} | BOUMEDIANI HOLDINGS{% endblock %}
 {% block content %}
 <section class="pg-head"><div class="shell"><div class="eyebrow inverse">{{ "Contact"|t:language }}</div><h1>{{ "Start with a conversation."|t:language }}</h1><p>{{ "Share the context and the nature of your enquiry."|t:language }}</p></div></section>
 <section class="hm-sec shell contact-grid">
-  <div><div class="eyebrow">{{ "Marrakech · Morocco"|t:language }}</div><h2 class="section-title">{{ "A brief enquiry is saved to our private CRM for follow-up."|t:language }}</h2><p class="muted-copy">{{ "BOUMEDIANI HOLDING connects property opportunities, qualified buyers and commercial partners through a coordinated approach to real estate and business development."|t:language }}</p><p class="fine">{{ "The site does not provide regulated investment advice, hold client funds, or provide legal, accounting, engineering or other regulated professional services."|t:language }}</p></div>
+  <div><div class="eyebrow">{{ "Marrakech · Morocco"|t:language }}</div><h2 class="section-title">{{ "A clear brief is the beginning of a useful conversation."|t:language }}</h2><p class="muted-copy">{{ "Tell us whether your enquiry concerns real estate, a partnership, private client support or commercial coordination."|t:language }}</p><p class="fine">{{ "We coordinate introductions only. Independent professionals and institutions remain responsible for their own regulated advice and services."|t:language }}</p></div>
   <div class="contact-form"><h2>{{ "Start your enquiry"|t:language }}</h2><p class="sub">{{ "Tell us about your requirements and timeline."|t:language }}</p>
     <form method="post" action="{% url 'general-enquiry' %}">{% csrf_token %}<div class="fields">{% include "sitecore/partials/form_fields.html" with form=form %}</div><button class="btn" type="submit">{{ "Send enquiry"|t:language }} ↗</button><p class="fine">{{ "We use the details you give only to reply to your enquiry."|t:language }}</p></form>
   </div>
