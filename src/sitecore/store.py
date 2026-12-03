@@ -117,18 +117,16 @@ def _from_row(row):
 class AppwriteStore:
     def __init__(self):
         required = (
-            settings.APPWRITE_ENDPOINT,
-            settings.APPWRITE_PROJECT_ID,
-            settings.APPWRITE_API_KEY,
-            settings.APPWRITE_DATABASE_ID,
-            settings.APPWRITE_TABLE_ID,
-            settings.APPWRITE_BUCKET_ID,
+            "APPWRITE_ENDPOINT",
+            "APPWRITE_PROJECT_ID",
+            "APPWRITE_API_KEY",
+            "APPWRITE_DATABASE_ID",
+            "APPWRITE_TABLE_ID",
+            "APPWRITE_BUCKET_ID",
         )
-        if not all(required):
-            raise AppwriteServiceError(
-                "Configure APPWRITE_ENDPOINT, APPWRITE_PROJECT_ID, APPWRITE_API_KEY, "
-                "APPWRITE_DATABASE_ID, APPWRITE_TABLE_ID and APPWRITE_BUCKET_ID."
-            )
+        missing = [name for name in required if not getattr(settings, name, "")]
+        if missing:
+            raise AppwriteServiceError(f"Missing configuration: {', '.join(missing)}.")
         client = _client()
         self.tables = TablesDB(client)
         self.storage = Storage(client)
