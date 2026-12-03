@@ -1,3 +1,5 @@
+import logging
+
 from django.conf import settings
 from django.http import HttpResponse
 from django.utils.html import format_html, format_html_join
@@ -9,11 +11,12 @@ from .store import AppwriteServiceError
 
 
 GENERIC_APPWRITE_MESSAGE = "The Appwrite service is temporarily unavailable. Please try again later."
+logger = logging.getLogger(__name__)
 
 
 def _appwrite_error_details(exception):
     details = [
-        ("Error", str(exception)),
+        ("Error", f"{type(exception).__name__}: {str(exception)}"),
         ("Status code", str(getattr(exception, "status_code", ""))),
     ]
     cause = exception.__cause__
@@ -43,6 +46,7 @@ def _appwrite_error_details(exception):
 class AppwriteAvailabilityMiddleware(MiddlewareMixin):
     def process_exception(self, request, exception):
         if isinstance(exception, AppwriteServiceError):
+            logger.exception("Appwrite error")
             if settings.DEBUG:
                 return HttpResponse(_appwrite_error_details(exception), status=503)
             return HttpResponse(GENERIC_APPWRITE_MESSAGE, status=503)
