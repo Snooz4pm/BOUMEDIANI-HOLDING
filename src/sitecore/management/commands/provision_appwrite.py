@@ -8,6 +8,11 @@ from django.core.management.base import BaseCommand, CommandError
 import time
 
 
+def _status_value(status):
+    # The Appwrite SDK returns column statuses as enums but index statuses as strings.
+    return getattr(status, "value", status)
+
+
 class Command(BaseCommand):
     help = "Create the Appwrite database, records table and private image bucket."
 
@@ -127,15 +132,16 @@ class Command(BaseCommand):
                 "kind_index",
             )
             column_keys = {column.key for column in table.columns}
-            columns_ready = (
-                {"kind", "payload"}.issubset(column_keys)
-                and all(column.status == "available" for column in table.columns)
+            column_statuses = [_status_value(column.status) for column in table.columns]
+            index_status = _status_value(index.status)
+            columns_ready = {"kind", "payload"}.issubset(column_keys) and all(
+                status == "available" for status in column_statuses
             )
-            if columns_ready and index.status == "available":
+            if columns_ready and index_status == "available":
                 return
             if any(
-                column.status in {"failed", "stuck"} for column in table.columns
-            ) or index.status in {"failed", "stuck"}:
+                status in {"failed", "stuck"} for status in column_statuses
+            ) or index_status in {"failed", "stuck"}:
                 raise CommandError("Appwrite could not finish provisioning the records table.")
             time.sleep(1)
         raise CommandError("Timed out waiting for Appwrite table indexes and columns.")

@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.http import HttpResponse
+from django.utils.html import format_html, format_html_join
 from django.utils.deprecation import MiddlewareMixin
 from django.utils import translation
 
@@ -6,13 +8,44 @@ from .security import submission_allowed
 from .store import AppwriteServiceError
 
 
+GENERIC_APPWRITE_MESSAGE = "The Appwrite service is temporarily unavailable. Please try again later."
+
+
+def _appwrite_error_details(exception):
+    details = [
+        ("Error", str(exception)),
+        ("Status code", str(getattr(exception, "status_code", ""))),
+    ]
+    cause = exception.__cause__
+    if cause is not None:
+        details.append(("Cause type", type(cause).__name__))
+        details.append(("Cause message", str(getattr(cause, "message", None) or cause)))
+        for attribute in ("code", "type"):
+            value = getattr(cause, attribute, None)
+            if value:
+                details.append((f"Cause {attribute}", str(value)))
+    rows = format_html_join(
+        "", "<tr><th>{}</th><td><code>{}</code></td></tr>", details
+    )
+    return format_html(
+        "<!doctype html><html><head><title>Appwrite error</title>"
+        "<style>body{{font-family:system-ui,sans-serif;margin:2rem;line-height:1.5}}"
+        "th{{text-align:left;padding-right:1rem;vertical-align:top}}"
+        "td,th{{padding:.25rem 0}}code{{white-space:pre-wrap;word-break:break-word}}</style>"
+        "</head><body><h1>Appwrite service error</h1><p>{}</p>"
+        "<table>{}</table><p><small>Shown because DEBUG is enabled.</small></p>"
+        "</body></html>",
+        GENERIC_APPWRITE_MESSAGE,
+        rows,
+    )
+
+
 class AppwriteAvailabilityMiddleware(MiddlewareMixin):
     def process_exception(self, request, exception):
         if isinstance(exception, AppwriteServiceError):
-            return HttpResponse(
-                "The Appwrite service is temporarily unavailable. Please try again later.",
-                status=503,
-            )
+            if settings.DEBUG:
+                return HttpResponse(_appwrite_error_details(exception), status=503)
+            return HttpResponse(GENERIC_APPWRITE_MESSAGE, status=503)
         return None
 
 
