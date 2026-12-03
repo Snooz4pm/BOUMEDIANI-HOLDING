@@ -35,14 +35,25 @@ SECRET_KEY = _env("DJANGO_SECRET_KEY") or (
 if not SECRET_KEY:
     raise RuntimeError("DJANGO_SECRET_KEY must be configured when DJANGO_DEBUG is false.")
 
+vercel_url = (os.getenv("VERCEL_URL") or "").strip()
 ALLOWED_HOSTS = [
     host.strip()
-    for host in _env("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+    for host in [
+        *_env("DJANGO_ALLOWED_HOSTS", "").split(","),
+        ".vercel.app",
+        vercel_url,
+        "localhost",
+        "127.0.0.1",
+    ]
     if host.strip()
 ]
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
-    for origin in _env("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    for origin in [
+        *_env("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(","),
+        "https://*.vercel.app",
+        f"https://{vercel_url}" if vercel_url else "",
+    ]
     if origin.strip()
 ]
 TRUSTED_PROXIES = [
