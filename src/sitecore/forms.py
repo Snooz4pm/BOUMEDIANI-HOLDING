@@ -57,25 +57,79 @@ class StyledForm(forms.Form):
 
 
 class BuyerEnquiryForm(StyledForm):
+    preferred_location = forms.ChoiceField(
+        choices=[
+            ("", "Select a location"),
+            ("Marrakech", "Marrakech"),
+            ("Casablanca", "Casablanca"),
+            ("Rabat", "Rabat"),
+            ("Tangier", "Tangier"),
+            ("Agadir", "Agadir"),
+            ("Other", "Other"),
+        ],
+        required=False,
+    )
+    preferred_location_other = forms.CharField(
+        max_length=140, required=False, label="Other preferred location"
+    )
+    property_type = forms.ChoiceField(
+        choices=[("", "Select a property type"), *PROPERTY_TYPES], required=False
+    )
+    bedrooms = forms.ChoiceField(
+        choices=[
+            ("", "Any number of bedrooms"),
+            ("1", "1+"),
+            ("2", "2+"),
+            ("3", "3+"),
+            ("4", "4+"),
+            ("5", "5+"),
+        ],
+        required=False,
+    )
+    budget_range = forms.ChoiceField(
+        choices=[
+            ("", "Select a budget"),
+            ("under_1m", "Under MAD 1,000,000"),
+            ("1m_2m", "MAD 1,000,000–2,000,000"),
+            ("2m_5m", "MAD 2,000,000–5,000,000"),
+            ("5m_10m", "MAD 5,000,000–10,000,000"),
+            ("over_10m", "Over MAD 10,000,000"),
+            ("flexible", "Flexible"),
+        ],
+        required=False,
+    )
+    intended_use = forms.ChoiceField(
+        choices=[
+            ("", "Select an intended use"),
+            ("primary_residence", "Primary residence"),
+            ("second_home", "Second home"),
+            ("investment", "Investment"),
+            ("relocation", "Relocation"),
+            ("other", "Other"),
+        ],
+        required=False,
+    )
+    acquisition_timeline = forms.ChoiceField(
+        choices=[
+            ("", "Select a timeline"),
+            ("0_3_months", "Within 3 months"),
+            ("3_6_months", "3–6 months"),
+            ("6_12_months", "6–12 months"),
+            ("12_plus_months", "12+ months"),
+            ("flexible", "Flexible"),
+        ],
+        required=False,
+    )
+    message = forms.CharField(
+        widget=forms.Textarea, label="Additional requirements", required=False
+    )
     contact_name = forms.CharField(max_length=180, label="Full name")
     email = forms.EmailField()
     phone = forms.CharField(max_length=40, required=False, label="Phone / WhatsApp")
     country = forms.CharField(max_length=100, required=False, label="Country of residence")
-    preferred_location = forms.CharField(max_length=140, required=False)
-    property_type = forms.ChoiceField(
-        choices=[("", "Select a property type"), *PROPERTY_TYPES], required=False
-    )
-    budget_range = forms.CharField(max_length=100, required=False)
-    intended_use = forms.CharField(max_length=120, required=False)
-    acquisition_timeline = forms.CharField(max_length=120, required=False)
-    message = forms.CharField(widget=forms.Textarea, label="Additional requirements")
 
 
 class PropertySubmissionForm(StyledForm):
-    contact_name = forms.CharField(max_length=180, label="Contact name")
-    email = forms.EmailField()
-    phone = forms.CharField(max_length=40, label="Phone / WhatsApp")
-    country = forms.CharField(max_length=100, required=False)
     title = forms.CharField(max_length=180, label="Property title")
     location = forms.CharField(max_length=140)
     property_type = forms.ChoiceField(choices=PROPERTY_TYPES)
@@ -87,7 +141,15 @@ class PropertySubmissionForm(StyledForm):
     built_area_sqm = forms.IntegerField(min_value=0, required=False, label="Built area (m²)")
     bedrooms = forms.IntegerField(min_value=0, required=False)
     bathrooms = forms.IntegerField(min_value=0, required=False)
-    ownership_authority = forms.CharField(max_length=180, label="Ownership or authority to market")
+    ownership_authority = forms.ChoiceField(
+        choices=[
+            ("owner", "Property owner"),
+            ("exclusive_mandate", "Exclusive marketing mandate"),
+            ("authorized_representative", "Authorised representative"),
+            ("developer", "Developer"),
+        ],
+        label="Marketing authority",
+    )
     description = forms.CharField(widget=forms.Textarea)
     preferred_contact = forms.ChoiceField(
         choices=[("email", "Email"), ("phone", "Phone / WhatsApp")]
@@ -97,6 +159,16 @@ class PropertySubmissionForm(StyledForm):
         validators=[validate_image_size, validate_image_extension],
         label="Supporting images (up to 5)",
     )
+    contact_name = forms.CharField(max_length=180, label="Contact name")
+    email = forms.EmailField()
+    phone = forms.CharField(max_length=40, label="Phone / WhatsApp")
+    country = forms.CharField(max_length=100, required=False)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if cleaned_data.get("price_on_request"):
+            cleaned_data["price"] = None
+        return cleaned_data
 
 
 class PartnershipEnquiryForm(StyledForm):

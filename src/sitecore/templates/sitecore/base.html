@@ -67,14 +67,11 @@
     </div>
     <div class="foot-links">
       <a href="{% url 'estate' %}">{{ "Real Estate"|t:language }}</a>
+      <a href="{% url 'partnerships' %}">{{ "Partnerships"|t:language }}</a>
       <a href="{% url 'services' %}">{{ "Private Client Services"|t:language }}</a>
       <a href="{% url 'about' %}">{{ "About"|t:language }}</a>
-      <a href="{% url 'partnerships' %}">{{ "Partnerships"|t:language }}</a>
-      <a href="{% url 'insights' %}">{{ "Insights"|t:language }}</a>
       <a href="{% url 'contact' %}">{{ "Contact"|t:language }}</a>
-      <a href="{% url 'privacy' %}">{{ "Privacy policy"|t:language }}</a>
-      <a href="{% url 'terms' %}">{{ "Terms of use"|t:language }}</a>
-      <a href="{% url 'cookies' %}">{{ "Cookie policy"|t:language }}</a>
+      <span class="foot-legal"><a href="{% url 'insights' %}">{{ "Insights"|t:language }}</a><a href="{% url 'privacy' %}">{{ "Privacy policy"|t:language }}</a><a href="{% url 'terms' %}">{{ "Terms of use"|t:language }}</a><a href="{% url 'cookies' %}">{{ "Cookie policy"|t:language }}</a></span>
     </div>
     <small>© {% now "Y" %} BOUMEDIANI HOLDINGS · {{ "Marrakech · Morocco"|t:language }}</small>
   </div>

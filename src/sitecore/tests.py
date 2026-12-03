@@ -111,9 +111,9 @@ class AppwriteSiteTests(SimpleTestCase):
             "country": "France",
             "preferred_location": "Marrakech",
             "property_type": "villa",
-            "budget_range": "MAD 2,000,000",
-            "intended_use": "Primary residence",
-            "acquisition_timeline": "Six months",
+            "budget_range": "2m_5m",
+            "intended_use": "primary_residence",
+            "acquisition_timeline": "6_12_months",
             "message": "Looking for a family home.",
         }
         data.update(overrides)
@@ -166,6 +166,22 @@ class AppwriteSiteTests(SimpleTestCase):
         self.assertContains(response, lead["reference"])
         self.assertContains(response, "Email notifications are not configured")
 
+    def test_estate_without_public_inventory_guides_buyers_to_off_market_brief(self):
+        response = self.client.get(reverse("estate"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "The right property may not be listed publicly.")
+        self.assertContains(response, 'href="#buyer-enquiry"')
+        self.assertNotContains(response, "No properties match those filters.")
+
+    def test_estate_with_nonmatching_filter_keeps_filter_empty_state(self):
+        self.add_property()
+
+        response = self.client.get(reverse("estate"), {"location": "Casablanca"})
+
+        self.assertContains(response, "No properties match those filters.")
+        self.assertNotContains(response, "The right property may not be listed publicly.")
+
     def test_invalid_buyer_email_is_not_saved(self):
         response = self.client.post(
             reverse("buyer-enquiry"), self.buyer_payload(email="not-an-email")
@@ -190,7 +206,7 @@ class AppwriteSiteTests(SimpleTestCase):
             "built_area_sqm": "160",
             "bedrooms": "3",
             "bathrooms": "2",
-            "ownership_authority": "Owner",
+            "ownership_authority": "owner",
             "description": "A property submitted for review.",
             "preferred_contact": "email",
         }
@@ -211,6 +227,29 @@ class AppwriteSiteTests(SimpleTestCase):
             self.client.get(reverse("property-image", args=[image["id"]])).status_code,
             404,
         )
+
+    def test_owner_price_is_discarded_when_price_on_request_is_selected(self):
+        response = self.client.post(
+            reverse("property-submission"),
+            {
+                "contact_name": "Owner Name",
+                "email": "owner@example.com",
+                "phone": "+212611111111",
+                "title": "Private Villa",
+                "location": "Marrakech",
+                "property_type": "villa",
+                "price": "2500000",
+                "price_on_request": "on",
+                "ownership_authority": "owner",
+                "description": "A property submitted for review.",
+                "preferred_contact": "email",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        property_record = self.store.list("property")[0]
+        self.assertIsNone(property_record["price"])
+        self.assertTrue(property_record["price_on_request"])
 
     def test_published_property_image_is_served_from_appwrite_storage(self):
         property_record = self.add_property()

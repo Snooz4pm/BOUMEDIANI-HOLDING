@@ -206,7 +206,8 @@ def home(request):
 
 
 def estate(request):
-    properties = _public_properties()
+    all_properties = _public_properties()
+    properties = list(all_properties)
     property_type = request.GET.get("property_type", "")
     location = request.GET.get("location", "").strip()
     availability = request.GET.get("availability", "")
@@ -250,6 +251,7 @@ def estate(request):
         request,
         page="estate",
         properties=properties,
+        inventory_available=bool(all_properties),
         buyer_form=BuyerEnquiryForm(auto_id="buyer_%s"),
         property_form=PropertySubmissionForm(auto_id="property_%s"),
         filters=request.GET,
@@ -347,19 +349,21 @@ def buyer_enquiry(request):
         lead = _create_lead(request, form, Lead.Category.BUYER)
         _flash_submission_result(request, lead)
         return redirect("estate")
+    public_properties = _public_properties()
     return render(
         request,
         "sitecore/estate.html",
         _base_context(
             request,
             page="estate",
-            properties=_public_properties(),
+            properties=public_properties,
+            inventory_available=bool(public_properties),
             buyer_form=form,
             property_form=PropertySubmissionForm(auto_id="property_%s"),
             filters=request.GET,
             property_types=PROPERTY_TYPES,
             availability_options=PUBLIC_AVAILABILITY_OPTIONS,
-            locations=sorted({item.location for item in _public_properties()}),
+            locations=sorted({item.location for item in public_properties}),
         ),
         status=400,
     )
@@ -374,19 +378,21 @@ def property_submission(request):
         )
     form = PropertySubmissionForm(request.POST, request.FILES, auto_id="property_%s")
     if not form.is_valid():
+        public_properties = _public_properties()
         return render(
             request,
             "sitecore/estate.html",
             _base_context(
                 request,
                 page="estate",
-                properties=_public_properties(),
+                properties=public_properties,
+                inventory_available=bool(public_properties),
                 buyer_form=BuyerEnquiryForm(auto_id="buyer_%s"),
                 property_form=form,
                 filters=request.GET,
                 property_types=PROPERTY_TYPES,
                 availability_options=PUBLIC_AVAILABILITY_OPTIONS,
-                locations=sorted({item.location for item in _public_properties()}),
+                locations=sorted({item.location for item in public_properties}),
             ),
             status=400,
         )

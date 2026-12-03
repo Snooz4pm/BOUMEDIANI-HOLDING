@@ -1,0 +1,71 @@
+{% load site_text %}
+{{ form.non_field_errors }}{{ form.website }}
+{% if form_kind == "buyer" %}
+  <fieldset class="form-group">
+    <legend>{{ "Acquisition criteria"|t:language }}</legend>
+    <div class="fields">
+      {% for field in form %}
+        {% if field.name == "preferred_location" or field.name == "property_type" or field.name == "bedrooms" or field.name == "budget_range" or field.name == "intended_use" or field.name == "acquisition_timeline" %}
+          {% include "sitecore/partials/form_field.html" with field=field language=language %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </fieldset>
+  <details class="form-disclosure">
+    <summary>{{ "Add other requirements"|t:language }}</summary>
+    <div class="fields">
+      {% with field=form.preferred_location_other %}{% include "sitecore/partials/form_field.html" with field=field language=language %}{% endwith %}
+      {% with field=form.message %}{% include "sitecore/partials/form_field.html" with field=field language=language %}{% endwith %}
+    </div>
+  </details>
+  <fieldset class="form-group contact-group">
+    <legend>{{ "Contact details"|t:language }}</legend>
+    <div class="fields">
+      {% for field in form %}
+        {% if field.name == "contact_name" or field.name == "email" or field.name == "phone" or field.name == "country" %}
+          {% include "sitecore/partials/form_field.html" with field=field language=language %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </fieldset>
+{% else %}
+  <fieldset class="form-group">
+    <legend>{{ "Asset details"|t:language }}</legend>
+    <div class="fields">
+      {% for field in form %}
+        {% if field.name == "title" or field.name == "location" or field.name == "property_type" or field.name == "land_area_sqm" or field.name == "built_area_sqm" or field.name == "bedrooms" or field.name == "bathrooms" %}
+          {% include "sitecore/partials/form_field.html" with field=field language=language %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </fieldset>
+  <fieldset class="form-group price-group">
+    <legend>{{ "Asking price"|t:language }}</legend>
+    <div class="price-fields">
+      {% with field=form.price %}{% include "sitecore/partials/form_field.html" with field=field language=language %}{% endwith %}
+      {% with field=form.price_on_request %}{% include "sitecore/partials/form_field.html" with field=field language=language %}{% endwith %}
+    </div>
+  </fieldset>
+  <fieldset class="form-group">
+    <legend>{{ "Marketing authority"|t:language }}</legend>
+    <div class="fields">
+      {% with field=form.ownership_authority %}{% include "sitecore/partials/form_field.html" with field=field language=language %}{% endwith %}
+      {% with field=form.preferred_contact %}{% include "sitecore/partials/form_field.html" with field=field language=language %}{% endwith %}
+      {% with field=form.description %}{% include "sitecore/partials/form_field.html" with field=field language=language %}{% endwith %}
+    </div>
+  </fieldset>
+  <details class="form-disclosure"{% if property_form.images.errors %} open{% endif %}>
+    <summary>{{ "Add supporting media"|t:language }}</summary>
+    <div class="fields">{% with field=form.images %}{% include "sitecore/partials/form_field.html" with field=field language=language %}{% endwith %}</div>
+  </details>
+  <fieldset class="form-group contact-group">
+    <legend>{{ "Contact details"|t:language }}</legend>
+    <div class="fields">
+      {% for field in form %}
+        {% if field.name == "contact_name" or field.name == "email" or field.name == "phone" or field.name == "country" %}
+          {% include "sitecore/partials/form_field.html" with field=field language=language %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </fieldset>
+{% endif %}

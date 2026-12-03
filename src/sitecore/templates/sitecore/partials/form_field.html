@@ -1,0 +1,27 @@
+{% load site_text %}
+{% if not field.is_hidden %}
+  <div class="field{% if field.field.widget.input_type == 'file' or field.field.widget.input_type == 'textarea' %} full{% endif %}{% if field.name == 'price_on_request' %} checkbox-field{% endif %}{% if field.field.widget.input_type == 'file' %} upload-field{% endif %}">
+    {% if field.name == "price_on_request" %}
+      <label for="{{ field.id_for_label }}">{{ field }}<span>{{ field.label|t:language }}</span></label>
+    {% else %}
+      <label for="{{ field.id_for_label }}">{{ field.label|t:language }}{% if field.field.required %}<span aria-hidden="true"> *</span>{% endif %}</label>
+      {% if field.field.choices %}
+        <select name="{{ field.html_name }}" id="{{ field.id_for_label }}" class="form-control" {% if field.field.required %}required{% endif %}>
+          {% for value, label in field.field.choices %}
+            <option value="{{ value }}" {% if field.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label|t:language }}</option>
+          {% endfor %}
+        </select>
+      {% elif field.field.widget.input_type == "file" %}
+        <div class="upload-control">
+          <label class="upload-trigger" for="{{ field.id_for_label }}">{{ "Choose files"|t:language }}</label>
+          {{ field }}
+          <span class="upload-filename" id="{{ field.id_for_label }}_status" aria-live="polite">{{ "No files selected"|t:language }}</span>
+        </div>
+      {% else %}
+        {{ field }}
+      {% endif %}
+    {% endif %}
+    {% for error in field.errors %}<span class="field-error">{{ error|t:language }}</span>{% endfor %}
+    {% if field.help_text %}<small class="field-help">{{ field.help_text|t:language }}</small>{% endif %}
+  </div>
+{% endif %}
