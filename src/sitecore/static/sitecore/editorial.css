@@ -1221,8 +1221,8 @@ textarea:focus-visible {
 
 .btn:hover,
 .btn.light:hover {
-  border-color: #55544f;
-  background: #55544f;
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
   color: var(--card);
 }
 
