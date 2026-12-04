@@ -2216,14 +2216,3 @@ textarea:focus-visible {
     font-size: clamp(44px, 9vw, 68px);
   }
 }
-
-@media (max-width: 600px) {
-  .inquiry-arrow,
-  .summary-action > span {
-    display: none;
-  }
-
-  .summary-action {
-    font-size: 11px;
-  }
-}

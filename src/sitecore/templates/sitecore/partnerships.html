@@ -7,7 +7,7 @@
     <div class="eyebrow inverse">{{ "Partnerships"|t:language }}</div>
     <h1>{{ "Building the right relationships, here and across borders."|t:language }}</h1>
     <p>{{ "We welcome conversations with international agencies, developers, institutional partners and independent service providers."|t:language }}</p>
-    <a class="partnership-hero-cta" href="#partnership-enquiry">{{ "Submit an enquiry"|t:language }} <span aria-hidden="true">↓</span></a>
+    <a class="partnership-hero-cta" href="#partnership-enquiry">{{ "Submit an enquiry"|t:language }}</a>
   </div>
 </section>
 
@@ -80,7 +80,7 @@
         {% csrf_token %}
         <div class="fields">{% include "sitecore/partials/form_fields.html" with form=form %}</div>
         <div class="partnership-submit">
-          <button class="btn" type="submit">{{ "Send enquiry"|t:language }} <span class="inquiry-arrow" aria-hidden="true">↗</span></button>
+          <button class="btn" type="submit">{{ "Send enquiry"|t:language }}</button>
         </div>
       </form>
     </div>

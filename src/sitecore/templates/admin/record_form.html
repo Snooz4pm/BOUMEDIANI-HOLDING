@@ -2,7 +2,7 @@
 {% block title %}{% if record_id %}Edit{% else %}Add{% endif %} {{ label }} | BOUMEDIANI HOLDINGS{% endblock %}
 {% block content %}
 <section class="staff-content staff-editor">
-  <a class="staff-back" href="{% url 'admin-records' kind %}">← {{ label }}</a>
+  <a class="staff-back" href="{% url 'admin-records' kind %}">{{ label }}</a>
   <div class="eyebrow">APPWRITE DATABASE</div>
   <h1>{% if record_id %}Edit{% else %}Add{% endif %} {{ label|lower }}</h1>
   <p>Edit the record as a JSON object. The database row ID is managed separately.</p>

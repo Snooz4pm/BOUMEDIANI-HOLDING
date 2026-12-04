@@ -8,7 +8,7 @@
   <div class="staff-record-grid">
     {% for kind, details in record_types.items %}
       <a class="staff-record-card" href="{% url 'admin-records' kind %}">
-        <span>{{ details.1 }}</span><b>View and manage →</b>
+        <span>{{ details.1 }}</span><b>View and manage</b>
       </a>
     {% endfor %}
   </div>
