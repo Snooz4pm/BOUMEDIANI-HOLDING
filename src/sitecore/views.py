@@ -193,15 +193,10 @@ def _form_context(request, page, form, **values):
 
 
 def home(request):
-    properties = [
-        record
-        for record in _public_properties()
-        if record.availability == Property.Availability.AVAILABLE
-    ][:3]
     return render(
         request,
         "sitecore/home.html",
-        _base_context(request, page="home", properties=properties),
+        _base_context(request, page="home"),
     )
 
 

@@ -22,14 +22,12 @@
 <a class="skip-link" href="#main-content">{{ "Skip to content"|t:language }}</a>
 <header class="topbar">
   <a class="brand" href="{% url 'home' %}">
-    <svg viewBox="0 0 46 38" fill="none" aria-hidden="true"><path d="M2 32 13 19 19 25 29 7 36 20 44 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 36h42" stroke="currentColor" opacity=".35"/></svg>
-    <span><span class="brand-main">Boumediani</span><span class="brand-sub" style="display:block">Holdings</span></span>
+    <span class="brand-wordmark">BOUMEDIANI HOLDINGS</span>
   </a>
   <nav class="nav primary-nav" id="desktopNav" aria-label="{{ 'Main navigation'|t:language }}">
     <a class="{% if page == 'estate' %}active{% endif %}" href="{% url 'estate' %}"{% if page == 'estate' %} aria-current="page"{% endif %}>{{ "Real Estate"|t:language }}</a>
     <a class="{% if page == 'partnerships' %}active{% endif %}" href="{% url 'partnerships' %}"{% if page == 'partnerships' %} aria-current="page"{% endif %}>{{ "Partnerships"|t:language }}</a>
     <a class="{% if page == 'services' %}active{% endif %}" href="{% url 'services' %}"{% if page == 'services' %} aria-current="page"{% endif %}>{{ "Private Client Services"|t:language }}</a>
-    <a class="{% if page == 'about' %}active{% endif %}" href="{% url 'about' %}"{% if page == 'about' %} aria-current="page"{% endif %}>{{ "About"|t:language }}</a>
     <a class="{% if page == 'contact' %}active{% endif %}" href="{% url 'contact' %}"{% if page == 'contact' %} aria-current="page"{% endif %}>{{ "Contact"|t:language }}</a>
   </nav>
   <div class="header-actions">
@@ -45,7 +43,6 @@
   <a href="{% url 'estate' %}"{% if page == 'estate' %} aria-current="page"{% endif %}>{{ "Real Estate"|t:language }}</a>
   <a href="{% url 'partnerships' %}"{% if page == 'partnerships' %} aria-current="page"{% endif %}>{{ "Partnerships"|t:language }}</a>
   <a href="{% url 'services' %}"{% if page == 'services' %} aria-current="page"{% endif %}>{{ "Private Client Services"|t:language }}</a>
-  <a href="{% url 'about' %}"{% if page == 'about' %} aria-current="page"{% endif %}>{{ "About"|t:language }}</a>
   <a href="{% url 'contact' %}"{% if page == 'contact' %} aria-current="page"{% endif %}>{{ "Contact"|t:language }}</a>
 </nav>
 {% if messages %}
@@ -60,8 +57,7 @@
   <div class="shell foot-inner">
     <div>
       <a class="brand" href="{% url 'home' %}">
-        <svg viewBox="0 0 46 38" fill="none" aria-hidden="true"><path d="M2 32 13 19 19 25 29 7 36 20 44 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 36h42" stroke="currentColor" opacity=".35"/></svg>
-        <span><span class="brand-main">Boumediani</span><span class="brand-sub" style="display:block">Holdings</span></span>
+        <span class="brand-wordmark">BOUMEDIANI HOLDINGS</span>
       </a>
       <p class="footer-slogan">{{ "Building Value. Creating Legacy."|t:language }}</p>
     </div>

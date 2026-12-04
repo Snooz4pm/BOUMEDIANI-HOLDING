@@ -1,19 +1,10 @@
 {% extends "sitecore/base.html" %}
-{% load site_text %}
+{% load static site_text %}
 {% block page_title %}BOUMEDIANI HOLDINGS | {{ "Building Value. Creating Legacy."|t:language }}{% endblock %}
 {% block content %}
 <section class="home-hero" aria-labelledby="home-title">
   <div class="home-hero__art" aria-hidden="true">
-    {% if properties|length > 1 %}
-      {% with property=properties.1 %}
-        {% with cover=property.images|first %}
-          {% if cover %}<img src="{% url 'property-image' cover.id %}" alt="">{% else %}{% include "sitecore/partials/architecture_art.html" %}{% endif %}
-        {% endwith %}
-      {% endwith %}
-    {% else %}
-      {% include "sitecore/partials/architecture_art.html" %}
-    {% endif %}
-    <span class="home-hero__art-label">{{ "Marrakech · Morocco"|t:language }}</span>
+    <img src="{% static 'sitecore/marrakech-hero.webp' %}" alt="" width="768" height="960" fetchpriority="high">
   </div>
   <div class="home-hero__copy shell">
     <p class="editorial-kicker editorial-kicker--light">{{ "Marrakech · Morocco"|t:language }} <span>—</span> BOUMEDIANI HOLDINGS</p>
@@ -21,133 +12,46 @@
     <p class="home-hero__intro">{{ "Real estate, commercial development and private client services, coordinated from Marrakech with care and clarity."|t:language }}</p>
     <div class="home-hero__actions">
       <a class="editorial-link editorial-link--light" href="{% url 'estate' %}">{{ "Explore real estate"|t:language }} <span aria-hidden="true">↗</span></a>
-      <a class="editorial-link editorial-link--quiet" href="{% url 'partnerships' %}">{{ "Partnerships & business development"|t:language }}</a>
+      <a class="editorial-link editorial-link--quiet" href="{% url 'partnerships' %}">{{ "Partnerships"|t:language }}</a>
     </div>
-    <a class="home-hero__scroll" href="#perspective"><span>{{ "Scroll to discover"|t:language }}</span><span aria-hidden="true">↓</span></a>
   </div>
 </section>
 
-<section class="home-position editorial-section shell" id="perspective" aria-labelledby="perspective-title">
-  <p class="editorial-kicker" data-reveal>01 / {{ "Our approach"|t:language }}</p>
-  <div class="home-position__copy" data-reveal>
+<section class="home-philosophy editorial-section shell" id="perspective" aria-labelledby="perspective-title">
+  <p class="editorial-kicker">{{ "Our approach"|t:language }}</p>
+  <div class="home-philosophy__copy">
     <h2 id="perspective-title">{{ "Clarity before commitment."|t:language }} <em>{{ "Coordination through execution."|t:language }}</em></h2>
     <p>{{ "We start with a clear brief, then connect clients with relevant property opportunities, commercial relationships and independent professionals."|t:language }}</p>
   </div>
 </section>
 
-<section class="estate-story" aria-labelledby="estate-story-title">
-  <div class="estate-story__visual" data-reveal="image">
-    {% with property=properties|first %}
-      {% with cover=property.images|first %}
-        {% if cover %}
-          <img src="{% url 'property-image' cover.id %}" alt="{{ cover.alt_text|default:property.title }}">
-          <span class="estate-story__image-caption">{{ property.location }} · {{ property.get_property_type_display|t:language }}</span>
-        {% else %}
-          {% include "sitecore/partials/architecture_art.html" %}
-          <span class="estate-story__image-caption">{{ "Marrakech · Morocco"|t:language }}</span>
-        {% endif %}
-      {% endwith %}
-    {% endwith %}
+<section class="home-pillars editorial-section shell" aria-labelledby="pillars-title">
+  <div class="home-pillars__heading">
+    <p class="editorial-kicker">{{ "Our capabilities"|t:language }}</p>
+    <h2 id="pillars-title">{{ "Three disciplines. One considered approach."|t:language }}</h2>
   </div>
-  <div class="estate-story__copy" data-reveal>
-    <p class="editorial-kicker">{{ "02 / Real Estate"|t:language }}</p>
-    <h2 id="estate-story-title">{{ "Property is more than an address."|t:language }}</h2>
-    <p>{{ "From property sourcing and acquisition to owner representation, marketing and transaction coordination, each brief is handled with context and care."|t:language }}</p>
-    <a class="editorial-link" href="{% url 'estate' %}">{{ "Discover BOUMEDIANI ESTATE"|t:language }} <span aria-hidden="true">↗</span></a>
-  </div>
-</section>
-
-<section class="opportunity-section editorial-section shell" aria-labelledby="opportunity-title">
-  <div class="section-heading" data-reveal>
-    <div>
-      <p class="editorial-kicker">{{ "Selected opportunities"|t:language }}</p>
-      <h2 id="opportunity-title">{{ "A considered selection."|t:language }}</h2>
-    </div>
-    <a class="editorial-link" href="{% url 'estate' %}">{{ "View all opportunities"|t:language }} <span aria-hidden="true">↗</span></a>
-  </div>
-  {% if properties %}
-    <div class="opportunity-list">
-      {% for property in properties %}
-        <a class="opportunity-row" href="{% url 'property-detail' property.slug %}" data-reveal>
-          <span class="opportunity-row__number">0{{ forloop.counter }}</span>
-          <span class="opportunity-row__meta">{{ property.get_property_type_display|t:language }} <span aria-hidden="true">·</span> {{ property.location }}</span>
-          <span class="opportunity-row__title">{{ property.title }}</span>
-          <span class="opportunity-row__price">{% if property.price and not property.price_on_request %}MAD {{ property.price|floatformat:"0" }}{% else %}{{ "Price on request"|t:language }}{% endif %}</span>
-          <span class="opportunity-row__arrow" aria-hidden="true">↗</span>
-        </a>
-      {% endfor %}
-    </div>
-  {% else %}
-    <p class="opportunity-empty">{{ "No published property opportunities yet."|t:language }}</p>
-  {% endif %}
-</section>
-
-<section class="partnership-story" aria-labelledby="partnership-title">
-  <div class="shell partnership-story__inner">
-    <div class="partnership-story__heading" data-reveal>
-      <p class="editorial-kicker editorial-kicker--light">{{ "03 / Partnerships & Business Development"|t:language }}</p>
-      <h2 id="partnership-title">{{ "Local understanding."|t:language }} <em>{{ "Cross-border potential."|t:language }}</em></h2>
-      <p>{{ "We welcome conversations with international agencies, developers and commercial partners, building each introduction around a clear brief."|t:language }}</p>
-      <a class="editorial-link editorial-link--light" href="{% url 'partnerships' %}">{{ "Explore partnerships"|t:language }} <span aria-hidden="true">↗</span></a>
-    </div>
-    <div class="partnership-steps">
-      <article class="partnership-step" data-reveal>
-        <span>01</span>
-        <div><h3>{{ "Understand the brief"|t:language }}</h3><p>{{ "Clarify the objective, the people involved and the right next step."|t:language }}</p></div>
-      </article>
-      <article class="partnership-step" data-reveal>
-        <span>02</span>
-        <div><h3>{{ "Make the introduction"|t:language }}</h3><p>{{ "Bring relevant agencies, developers and independent providers into the conversation."|t:language }}</p></div>
-      </article>
-      <article class="partnership-step" data-reveal>
-        <span>03</span>
-        <div><h3>{{ "Coordinate what follows"|t:language }}</h3><p>{{ "Keep responsibilities and practical next steps in view."|t:language }}</p></div>
-      </article>
-      <p class="partnership-story__note">{{ "No unconfirmed partner is presented as an official partner."|t:language }}</p>
-    </div>
-  </div>
-</section>
-
-<section class="private-story editorial-section shell" aria-labelledby="private-title">
-  <div class="private-story__heading" data-reveal>
-    <p class="editorial-kicker">{{ "04 / Private Client Services"|t:language }}</p>
-    <h2 id="private-title">{{ "Considered support, from first brief to next step."|t:language }}</h2>
-  </div>
-  <div class="private-story__body" data-reveal>
-    <p>{{ "Personalised property assistance, relocation coordination and concierge arrangements, shaped around each client’s requirements."|t:language }}</p>
-    <ul class="service-lines">
-      <li><span>01</span>{{ "Property assistance"|t:language }}</li>
-      <li><span>02</span>{{ "Relocation coordination"|t:language }}</li>
-      <li><span>03</span>{{ "Concierge arrangements"|t:language }}</li>
-      <li><span>04</span>{{ "Independent service-provider introductions"|t:language }}</li>
-    </ul>
-    <a class="editorial-link" href="{% url 'services' %}">{{ "Explore private client services"|t:language }} <span aria-hidden="true">↗</span></a>
-  </div>
-</section>
-
-<section class="home-position editorial-section shell" aria-labelledby="market-title">
-  <p class="editorial-kicker" data-reveal>{{ "05 / Morocco"|t:language }}</p>
-  <div class="home-position__copy" data-reveal>
-    <h2 id="market-title">{{ "A base in Marrakech."|t:language }} <em>{{ "A perspective across Morocco."|t:language }}</em></h2>
-    <p>{{ "Marrakech is our primary operating base. We consider opportunities across Morocco and confirm local expertise and partner availability for each brief."|t:language }}</p>
-  </div>
-</section>
-
-<section class="private-story editorial-section shell" aria-labelledby="commercial-title">
-  <div class="private-story__heading" data-reveal>
-    <p class="editorial-kicker">{{ "06 / Commercial & Investment Coordination"|t:language }}</p>
-    <h2 id="commercial-title">{{ "The right expertise, brought into the conversation."|t:language }}</h2>
-  </div>
-  <div class="private-story__body" data-reveal>
-    <p>{{ "We identify opportunities and coordinate project steps, referring clients to independent notaries, lawyers, institutional banks and technical professionals when needed."|t:language }}</p>
-    <p class="fine">{{ "Independent professionals provide their own services and remain responsible for any regulated advice or work."|t:language }}</p>
-    <a class="editorial-link" href="{% url 'services' %}#commercial-investment">{{ "Discover our approach"|t:language }} <span aria-hidden="true">↗</span></a>
+  <div class="home-pillars__grid">
+    <article class="home-pillar">
+      <h3>{{ "Real Estate"|t:language }}</h3>
+      <p>{{ "Property sourcing, acquisition and sales, owner representation, marketing and transaction coordination."|t:language }}</p>
+      <a class="editorial-link" href="{% url 'estate' %}">{{ "Explore real estate"|t:language }} <span aria-hidden="true">↗</span></a>
+    </article>
+    <article class="home-pillar">
+      <h3>{{ "Partnerships"|t:language }}</h3>
+      <p>{{ "International agency partnerships, developer relationships, commercial introductions and local representation."|t:language }}</p>
+      <a class="editorial-link" href="{% url 'partnerships' %}">{{ "Explore partnerships"|t:language }} <span aria-hidden="true">↗</span></a>
+    </article>
+    <article class="home-pillar">
+      <h3>{{ "Private Client Services"|t:language }}</h3>
+      <p>{{ "Personalised property assistance, relocation coordination, concierge arrangements and independent service-provider recruitment."|t:language }}</p>
+      <a class="editorial-link" href="{% url 'services' %}">{{ "Explore private client services"|t:language }} <span aria-hidden="true">↗</span></a>
+    </article>
   </div>
 </section>
 
 <section class="home-contact" aria-labelledby="home-contact-title">
-  <div class="shell home-contact__inner" data-reveal>
-    <p class="editorial-kicker editorial-kicker--light">{{ "Marrakech · Morocco"|t:language }}</p>
+  <div class="shell home-contact__inner">
+    <p class="editorial-kicker editorial-kicker--light">{{ "Direct contact"|t:language }}</p>
     <h2 id="home-contact-title">{{ "Every considered move begins with a conversation."|t:language }}</h2>
     <a class="editorial-link editorial-link--light" href="{% url 'contact' %}">{{ "Start a conversation"|t:language }} <span aria-hidden="true">↗</span></a>
   </div>

@@ -309,6 +309,7 @@ class AppwriteSiteTests(SimpleTestCase):
 
         self.assertContains(response, "Immobilier")
         self.assertContains(response, "Partenariats")
+        self.assertContains(response, "Trois expertises. Une approche réfléchie.")
         self.assertContains(response, 'lang="fr"')
 
     def test_primary_navigation_keeps_insights_route_in_secondary_links(self):
@@ -318,17 +319,36 @@ class AppwriteSiteTests(SimpleTestCase):
 
         self.assertContains(response, "Private property.")
         self.assertContains(response, "Commercial perspective.")
-        self.assertContains(response, "A base in Marrakech.")
+        self.assertContains(response, "Three disciplines. One considered approach.")
+        self.assertEqual(html.count("<section"), 4)
+        self.assertEqual(html.count("<img"), 1)
+        self.assertContains(response, "marrakech-hero.webp")
+        self.assertNotContains(response, "No published property opportunities yet.")
+        self.assertNotContains(response, "No unconfirmed partner is presented as an official partner.")
+        self.assertNotContains(response, "Independent professionals provide their own services")
         self.assertIn(reverse("estate"), primary_navigation)
         self.assertIn(reverse("partnerships"), primary_navigation)
         self.assertIn(reverse("services"), primary_navigation)
-        self.assertIn(reverse("about"), primary_navigation)
         self.assertIn(reverse("contact"), primary_navigation)
+        self.assertNotIn(reverse("about"), primary_navigation)
         self.assertNotIn(reverse("insights"), primary_navigation)
+        self.assertIn(reverse("about"), html)
         self.assertContains(response, reverse("insights"))
         menu_button = html.split('<button class="hamb"', 1)[1].split("</button>", 1)[0]
         self.assertIn(">Menu", menu_button)
         self.assertNotIn("aria-label", menu_button)
+        self.assertContains(response, "BOUMEDIANI HOLDINGS")
+        self.assertEqual(primary_navigation.count("<a "), 4)
+        self.assertNotContains(response, "<svg")
+
+    def test_homepage_disclaimers_are_on_terms_page(self):
+        response = self.client.get(reverse("terms"))
+
+        self.assertContains(response, "No unconfirmed partner is presented as an official partner.")
+        self.assertContains(
+            response,
+            "Independent professionals provide their own services and remain responsible for any regulated advice or work.",
+        )
 
     def test_service_pages_present_external_divisions_without_internal_tools(self):
         response = self.client.get(reverse("services"))
@@ -341,7 +361,7 @@ class AppwriteSiteTests(SimpleTestCase):
         self.assertContains(response, "Commercial & Investment Coordination")
         self.assertContains(estate, "Property, considered.")
         self.assertContains(partnerships, "International agency relationships")
-        self.assertContains(home, "Marrakech is our primary operating base.")
+        self.assertContains(home, "Three disciplines. One considered approach.")
         self.assertNotContains(response, "BOUMEDIANI SIGNAL")
         self.assertNotContains(response, "SYNTRA")
         self.assertContains(response, "Independent professionals and institutions")
