@@ -153,6 +153,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .contact-form{background:var(--card);color:var(--text);border-color:var(--line)}
 .contact-form h2{line-height:1.35}
 .contact-form .sub{line-height:1.7}
+.partnership-row{grid-template-columns:40px 1fr;gap:18px;padding:20px 0;align-items:start}
+.partnership-row h2{font-family:var(--disp);font-size:16px;line-height:1.4;margin:0 0 6px;font-weight:600}
+.partnership-row p{margin:0;font-size:13px;line-height:1.7;color:var(--stone);max-width:56ch}
+.partnership-adjacent{font-size:12px;line-height:1.7;color:var(--stone);margin:16px 0 0}
+.partnership-submit{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+.partnership-response{margin:0;color:var(--stone);font-size:11px;line-height:1.6}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .field{margin-bottom:16px;min-width:0}
 .field.full{grid-column:1/-1}
@@ -213,6 +219,7 @@ input[type=file].form-control{padding:9px}
 @media(max-width:1050px){.nav{gap:16px}.nav a{font-size:10px}.header-actions{gap:12px}.property-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){.nav,.desktop-cta{display:none}.hamb{display:block}.header-actions{gap:12px}.form-columns,.property-detail-grid{grid-template-columns:1fr}.property-aside{position:static}.service-list .row,.process-rows .row{grid-template-columns:35px 1fr;gap:14px}.service-list .row>p,.process-rows .row>p{grid-column:2}.unit-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.filter-form,.property-grid,.article-grid{grid-template-columns:1fr}.filter-actions{align-items:flex-start;flex-direction:column}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.unit-grid{grid-template-columns:1fr 1fr}.gallery{grid-template-columns:1fr}.property-facts{grid-template-columns:1fr}.header-actions{gap:8px}.language-switch{font-size:9px}}
+.partnership-row{grid-template-columns:40px 1fr}
 
 .staff-area{min-height:100vh;background:#f7f5f0;color:var(--ink)}
 .staff-bar{min-height:72px;padding:12px clamp(20px,5vw,76px);display:flex;align-items:center;gap:24px;background:#181818;color:#f5f2eb}

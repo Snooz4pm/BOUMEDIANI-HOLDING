@@ -4,14 +4,14 @@
 {% block content %}
 <section class="pg-head"><div class="shell"><div class="eyebrow inverse">{{ "Partnerships"|t:language }}</div><h1>{{ "Building the right relationships, here and across borders."|t:language }}</h1><p>{{ "We welcome conversations with international agencies, developers, institutional partners and independent service providers."|t:language }}</p></div></section>
 <section class="hm-sec shell form-columns">
-  <div><div class="eyebrow">{{ "Partnerships & Business Development"|t:language }}</div><div class="rows">
-    <article class="row"><span class="num">01</span><h2>{{ "International agency relationships"|t:language }}</h2></article>
-    <article class="row"><span class="num">02</span><h2>{{ "Developer relationships"|t:language }}</h2></article>
-    <article class="row"><span class="num">03</span><h2>{{ "Commercial introductions"|t:language }}</h2></article>
-    <article class="row"><span class="num">04</span><h2>{{ "Local representation by agreement"|t:language }}</h2></article>
-  </div><p class="fine">{{ "Every introduction is scoped to the brief. No partner is presented as established until the relationship has been confirmed."|t:language }}</p></div>
+  <div><div class="eyebrow">{{ "Partnerships & Business Development"|t:language }}</div><div class="rows partnership-rows">
+    <article class="row partnership-row"><span class="num">01</span><div><h2>{{ "International agency relationships"|t:language }}</h2><p>{{ "We coordinate qualified buyer and property referrals across markets, with fees and co-marketing agreed in writing for each brief."|t:language }}</p></div></article>
+    <article class="row partnership-row"><span class="num">02</span><div><h2>{{ "Developer relationships"|t:language }}</h2><p>{{ "We support project visibility, buyer introductions and local coordination in Morocco, with responsibilities and commercial terms agreed for each brief."|t:language }}</p></div></article>
+    <article class="row partnership-row"><span class="num">03</span><div><h2>{{ "Commercial introductions"|t:language }}</h2><p>{{ "We connect decision-makers where there is a clear mutual fit, confirming the scope, permissions and any referral terms before an introduction."|t:language }}</p></div></article>
+    <article class="row partnership-row"><span class="num">04</span><div><h2>{{ "Local representation by agreement"|t:language }}</h2><p>{{ "When agreed, we provide on-the-ground coordination in Marrakech, including local checks and trusted provider introductions within a defined scope."|t:language }}</p></div></article>
+  </div><p class="partnership-adjacent">{{ "Our network also includes concierge and specialist business service providers when they support a clear brief."|t:language }}</p><p class="fine">{{ "Every partnership is bespoke and scoped to the brief—ensuring vetted, mutually confirmed representation before any client introduction is made."|t:language }}</p></div>
   <div class="contact-form"><h2>{{ "Submit a partnership enquiry"|t:language }}</h2><p class="sub">{{ "Tell us about your requirements and timeline."|t:language }}</p>
-    <form method="post" action="{% url 'partnership-enquiry' %}">{% csrf_token %}<div class="fields">{% include "sitecore/partials/form_fields.html" with form=form %}</div><button class="btn" type="submit">{{ "Send enquiry"|t:language }} ↗</button></form>
+    <form method="post" action="{% url 'partnership-enquiry' %}">{% csrf_token %}<div class="fields">{% include "sitecore/partials/form_fields.html" with form=form %}</div><div class="partnership-submit"><p class="partnership-response">{{ "We review all partnership enquiries within 2 business days."|t:language }}</p><button class="btn" type="submit">{{ "Send enquiry"|t:language }} ↗</button></div></form>
   </div>
 </section>
 {% endblock %}

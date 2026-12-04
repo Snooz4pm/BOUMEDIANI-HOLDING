@@ -358,13 +358,50 @@ class AppwriteSiteTests(SimpleTestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Private Client Services")
+        self.assertContains(response, "Quiet execution for complex personal briefs.")
+        self.assertContains(response, "One point of coordination from initial brief to handover.")
+        self.assertContains(response, "Sourcing support, viewing coordination, due diligence logistics")
+        self.assertContains(response, "Practical local setup")
+        self.assertContains(response, "handled discreetly on request")
+        self.assertContains(response, "Identifying, vetting, and coordinating independent local specialists")
+        self.assertContains(response, "All coordination is subject to agreed scope, availability, and confirmation.")
+        self.assertContains(response, reverse("contact") + "?brief=private-client")
+        self.assertContains(response, reverse("contact") + "?brief=commercial-coordination")
+        self.assertContains(
+            response,
+            "Independent professionals and institutions remain responsible for their own regulated advice and services. BOUMEDIANI HOLDINGS does not provide investment advice or hold client funds.",
+        )
         self.assertContains(response, "Commercial & Investment Coordination")
         self.assertContains(estate, "Property, considered.")
         self.assertContains(partnerships, "International agency relationships")
+        self.assertContains(partnerships, "fees and co-marketing agreed in writing")
+        self.assertContains(partnerships, "Our network also includes concierge")
+        self.assertContains(partnerships, "mutually confirmed representation")
+        self.assertContains(partnerships, "We review all partnership enquiries within 2 business days.")
+        self.assertContains(partnerships, "Phone (optional)")
+        self.assertContains(partnerships, "Organisation (optional)")
         self.assertContains(home, "Three disciplines. One considered approach.")
         self.assertNotContains(response, "BOUMEDIANI SIGNAL")
         self.assertNotContains(response, "SYNTRA")
         self.assertContains(response, "Independent professionals and institutions")
+
+    def test_contact_preselects_category_from_service_brief(self):
+        private_client = self.client.get(
+            reverse("contact"), {"brief": "private-client"}
+        )
+        commercial = self.client.get(
+            reverse("contact"), {"brief": "commercial-coordination"}
+        )
+        invalid = self.client.get(reverse("contact"), {"brief": "unrecognized"})
+
+        self.assertContains(
+            private_client, '<option value="private_client" selected>Private client services</option>'
+        )
+        self.assertContains(
+            commercial,
+            '<option value="commercial_coordination" selected>Commercial coordination</option>',
+        )
+        self.assertNotContains(invalid, 'value="unrecognized"')
 
     def test_public_pages_and_legal_starters_render(self):
         names = [

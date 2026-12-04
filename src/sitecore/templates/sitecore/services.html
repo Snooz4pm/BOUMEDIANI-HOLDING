@@ -2,36 +2,37 @@
 {% load site_text %}
 {% block page_title %}{{ "Private Client Services"|t:language }} | BOUMEDIANI HOLDINGS{% endblock %}
 {% block content %}
-<section class="pg-head">
+<section class="pg-head services-hero">
   <div class="shell">
     <div class="eyebrow inverse">{{ "Private Client Services"|t:language }}</div>
-    <h1>{{ "Considered support, from first brief to next step."|t:language }}</h1>
-    <p>{{ "Personalised property assistance, relocation coordination and concierge arrangements, shaped around each client’s requirements."|t:language }}</p>
+    <h1>{{ "Quiet execution for complex personal briefs."|t:language }}</h1>
+    <p>{{ "Discreet on-the-ground support across property, relocation, and bespoke arrangements in Marrakech and beyond—tailored to individuals and families who value clear accountability."|t:language }}</p>
+    <a class="editorial-link" href="{% url 'contact' %}?brief=private-client">{{ "Discuss your requirements"|t:language }} <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 <section class="private-story editorial-section shell">
   <div class="private-story__heading" data-reveal>
-    <p class="editorial-kicker">{{ "Private Client Services"|t:language }}</p>
-    <h2>{{ "Support, coordinated around you."|t:language }}</h2>
+    <p class="editorial-kicker">{{ "Operating model"|t:language }}</p>
+    <h2>{{ "One point of coordination from initial brief to handover."|t:language }}</h2>
   </div>
   <div class="private-story__body" data-reveal>
-    <p>{{ "We coordinate property assistance and practical arrangements in response to each brief, subject to availability and confirmation."|t:language }}</p>
+    <p>{{ "Rather than leaving you to manage separate local contacts, timelines, and follow-ups alone, we scope each mandate around your priorities, coordinate trusted local execution, and keep communication direct from start to finish."|t:language }}</p>
     <ul class="service-lines">
-      <li><span>01</span>{{ "Property assistance"|t:language }}</li>
-      <li><span>02</span>{{ "Relocation coordination"|t:language }}</li>
-      <li><span>03</span>{{ "Concierge arrangements"|t:language }}</li>
-      <li><span>04</span>{{ "Independent service-provider recruitment"|t:language }}</li>
+      <li><span>01</span><div><h3>{{ "Property assistance"|t:language }}</h3><p>{{ "Sourcing support, viewing coordination, due diligence logistics, and handover oversight tailored to your brief."|t:language }}</p></div></li>
+      <li><span>02</span><div><h3>{{ "Relocation coordination"|t:language }}</h3><p>{{ "Practical local setup—housing, schooling, administrative timelines, and settling-in logistics—coordinated step by step."|t:language }}</p></div></li>
+      <li><span>03</span><div><h3>{{ "Concierge arrangements"|t:language }}</h3><p>{{ "Tailored local arrangements, bookings, and day-to-day logistics handled discreetly on request."|t:language }}</p></div></li>
+      <li><span>04</span><div><h3>{{ "Independent service-provider recruitment"|t:language }}</h3><p>{{ "Identifying, vetting, and coordinating independent local specialists or contractors matched to your project needs."|t:language }}</p></div></li>
     </ul>
-    <a class="editorial-link" href="{% url 'contact' %}">{{ "Discuss your requirements"|t:language }} <span aria-hidden="true">↗</span></a>
+    <p class="service-lines-note">{{ "All coordination is subject to agreed scope, availability, and confirmation."|t:language }}</p>
   </div>
 </section>
-<section class="partnership-story" id="commercial-investment" aria-labelledby="commercial-title">
+<section class="partnership-story services-commercial" id="commercial-investment" aria-labelledby="commercial-title">
   <div class="shell partnership-story__inner">
     <div class="partnership-story__heading" data-reveal>
       <p class="editorial-kicker editorial-kicker--light">{{ "Commercial & Investment Coordination"|t:language }}</p>
       <h2 id="commercial-title">{{ "The right expertise, brought into the conversation."|t:language }}</h2>
       <p>{{ "We identify opportunities and coordinate project steps around a clear commercial brief."|t:language }}</p>
-      <a class="editorial-link editorial-link--light" href="{% url 'contact' %}">{{ "Discuss a project"|t:language }} <span aria-hidden="true">↗</span></a>
+      <a class="editorial-link editorial-link--light" href="{% url 'contact' %}?brief=commercial-coordination">{{ "Discuss a project"|t:language }} <span aria-hidden="true">↗</span></a>
     </div>
     <div class="partnership-steps">
       <article class="partnership-step" data-reveal>

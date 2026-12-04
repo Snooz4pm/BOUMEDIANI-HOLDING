@@ -325,10 +325,21 @@ def article_detail(request, slug):
 
 
 def contact(request):
+    brief_categories = {
+        "private-client": "private_client",
+        "commercial-coordination": "commercial_coordination",
+    }
+    initial_category = brief_categories.get(request.GET.get("brief"))
     return render(
         request,
         "sitecore/contact.html",
-        _base_context(request, page="contact", form=GeneralEnquiryForm()),
+        _base_context(
+            request,
+            page="contact",
+            form=GeneralEnquiryForm(
+                initial={"category": initial_category} if initial_category else None
+            ),
+        ),
     )
 
 

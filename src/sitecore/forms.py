@@ -174,8 +174,8 @@ class PropertySubmissionForm(StyledForm):
 class PartnershipEnquiryForm(StyledForm):
     contact_name = forms.CharField(max_length=180, label="Full name")
     email = forms.EmailField()
-    phone = forms.CharField(max_length=40, required=False)
-    organisation = forms.CharField(max_length=180, required=False)
+    phone = forms.CharField(max_length=40, required=False, label="Phone (optional)")
+    organisation = forms.CharField(max_length=180, required=False, label="Organisation (optional)")
     partner_type = forms.ChoiceField(
         choices=[
             ("agency", "Real estate agency"),
@@ -202,6 +202,8 @@ class GeneralEnquiryForm(StyledForm):
             ("seller", "Seller enquiry"),
             ("partnership", "Partnership"),
             ("business", "Business services"),
+            ("private_client", "Private client services"),
+            ("commercial_coordination", "Commercial coordination"),
         ],
         label="Nature of enquiry",
     )
