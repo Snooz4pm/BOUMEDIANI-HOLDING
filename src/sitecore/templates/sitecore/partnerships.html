@@ -80,7 +80,7 @@
         {% csrf_token %}
         <div class="fields">{% include "sitecore/partials/form_fields.html" with form=form %}</div>
         <div class="partnership-submit">
-          <button class="btn" type="submit">{{ "Send enquiry"|t:language }} <span aria-hidden="true">↗</span></button>
+          <button class="btn" type="submit">{{ "Send enquiry"|t:language }} <span class="inquiry-arrow" aria-hidden="true">↗</span></button>
         </div>
       </form>
     </div>

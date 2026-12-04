@@ -44,13 +44,13 @@
     <details class="advisory-option" id="buyer-enquiry" open>
       <summary><span><span class="eyebrow">{{ "For buyers"|t:language }}</span><strong>{{ "Acquisition Brief"|t:language }}</strong></span><span class="summary-action">{{ "Open brief"|t:language }} <span aria-hidden="true">＋</span></span></summary>
       <div class="advisory-content"><p class="sub">{{ "Tell us about your acquisition brief. A brief enquiry is saved to our private CRM for follow-up."|t:language }}</p>
-        <form method="post" action="{% url 'buyer-enquiry' %}">{% csrf_token %}{% include "sitecore/partials/estate_form_fields.html" with form=buyer_form form_kind="buyer" language=language %}<button class="btn" type="submit">{{ "Submit enquiry"|t:language }} ↗</button></form>
+        <form method="post" action="{% url 'buyer-enquiry' %}">{% csrf_token %}{% include "sitecore/partials/estate_form_fields.html" with form=buyer_form form_kind="buyer" language=language %}<button class="btn" type="submit">{{ "Submit enquiry"|t:language }} <span class="inquiry-arrow" aria-hidden="true">↗</span></button></form>
       </div>
     </details>
     <details class="advisory-option" id="property-submission"{% if property_form.errors %} open{% endif %}>
       <summary><span><span class="eyebrow">{{ "For owners and developers"|t:language }}</span><strong>{{ "List or submit a mandate"|t:language }}</strong></span><span class="summary-action">{{ "Open submission"|t:language }} <span aria-hidden="true">＋</span></span></summary>
       <div class="advisory-content"><p class="sub">{{ "Submissions are reviewed before anything is published."|t:language }}</p>
-        <form method="post" action="{% url 'property-submission' %}" enctype="multipart/form-data">{% csrf_token %}{% include "sitecore/partials/estate_form_fields.html" with form=property_form form_kind="owner" language=language %}<button class="btn" type="submit">{{ "Submit property"|t:language }} ↗</button><p class="fine">{{ "The owner-submitted property is saved for administrative review and is not published automatically."|t:language }}</p></form>
+        <form method="post" action="{% url 'property-submission' %}" enctype="multipart/form-data">{% csrf_token %}{% include "sitecore/partials/estate_form_fields.html" with form=property_form form_kind="owner" language=language %}<button class="btn" type="submit">{{ "Submit property"|t:language }} <span class="inquiry-arrow" aria-hidden="true">↗</span></button><p class="fine">{{ "The owner-submitted property is saved for administrative review and is not published automatically."|t:language }}</p></form>
       </div>
     </details>
   </div>

@@ -6,7 +6,7 @@
 <section class="hm-sec shell contact-grid">
   <div><div class="eyebrow">{{ "Marrakech · Morocco"|t:language }}</div><h2 class="section-title">{{ "A clear brief is the beginning of a useful conversation."|t:language }}</h2><p class="muted-copy">{{ "Tell us whether your enquiry concerns real estate, a partnership, private client support or commercial coordination."|t:language }}</p><p class="fine">{{ "We coordinate introductions only. Independent professionals and institutions remain responsible for their own regulated advice and services."|t:language }}</p></div>
   <div class="contact-form"><h2>{{ "Start your enquiry"|t:language }}</h2><p class="sub">{{ "Tell us about your requirements and timeline."|t:language }}</p>
-    <form method="post" action="{% url 'general-enquiry' %}">{% csrf_token %}<div class="fields">{% include "sitecore/partials/form_fields.html" with form=form %}</div><button class="btn" type="submit">{{ "Send enquiry"|t:language }} ↗</button><p class="fine">{{ "We use the details you give only to reply to your enquiry."|t:language }}</p></form>
+    <form method="post" action="{% url 'general-enquiry' %}">{% csrf_token %}<div class="fields">{% include "sitecore/partials/form_fields.html" with form=form %}</div><button class="btn" type="submit">{{ "Send enquiry"|t:language }} <span class="inquiry-arrow" aria-hidden="true">↗</span></button><p class="fine">{{ "We use the details you give only to reply to your enquiry."|t:language }}</p></form>
   </div>
 </section>
 {% endblock %}
