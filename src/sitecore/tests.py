@@ -373,17 +373,33 @@ class AppwriteSiteTests(SimpleTestCase):
         )
         self.assertContains(response, "Commercial & Investment Coordination")
         self.assertContains(estate, "Property, considered.")
-        self.assertContains(partnerships, "International agency relationships")
-        self.assertContains(partnerships, "fees and co-marketing agreed in writing")
+        self.assertContains(partnerships, "Cross-Border Mandate &amp; Referral Governance")
+        self.assertContains(partnerships, "written commercial terms")
         self.assertContains(partnerships, "Our network also includes concierge")
-        self.assertContains(partnerships, "mutually confirmed representation")
-        self.assertContains(partnerships, "We review all partnership enquiries within 2 business days.")
+        self.assertContains(partnerships, "NDA-backed")
+        self.assertContains(partnerships, "Direct partner review within 48 business hours.")
+        self.assertContains(partnerships, "What to include in your brief")
         self.assertContains(partnerships, "Phone (optional)")
         self.assertContains(partnerships, "Organisation (optional)")
         self.assertContains(home, "Three disciplines. One considered approach.")
         self.assertNotContains(response, "BOUMEDIANI SIGNAL")
         self.assertNotContains(response, "SYNTRA")
         self.assertContains(response, "Independent professionals and institutions")
+
+    def test_partnership_page_translates_governance_and_form_copy_into_french(self):
+        response = self.client.get(reverse("partnerships"), {"lang": "fr"})
+
+        self.assertContains(response, "Gouvernance des mandats et recommandations transfrontalières")
+        self.assertContains(response, "Normes de collaboration")
+        self.assertContains(response, "sous 48 heures ouvrées")
+        self.assertContains(response, "Éléments à inclure dans votre brief")
+        self.assertContains(response, "Type de partenaire")
+        self.assertContains(response, "Agence immobilière")
+        self.assertContains(response, "Organisation (facultatif)")
+        self.assertNotContains(response, "Cross-Border Mandate &amp; Referral Governance")
+        self.assertNotContains(response, "Partner type")
+        self.assertNotContains(response, "Real estate agency")
+        self.assertNotContains(response, "Direct partner review within 48 business hours.")
 
     def test_contact_preselects_category_from_service_brief(self):
         private_client = self.client.get(

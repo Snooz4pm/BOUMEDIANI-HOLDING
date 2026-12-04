@@ -2,16 +2,88 @@
 {% load site_text %}
 {% block page_title %}{{ "Partnerships"|t:language }} | BOUMEDIANI HOLDINGS{% endblock %}
 {% block content %}
-<section class="pg-head"><div class="shell"><div class="eyebrow inverse">{{ "Partnerships"|t:language }}</div><h1>{{ "Building the right relationships, here and across borders."|t:language }}</h1><p>{{ "We welcome conversations with international agencies, developers, institutional partners and independent service providers."|t:language }}</p></div></section>
-<section class="hm-sec shell form-columns">
-  <div><div class="eyebrow">{{ "Partnerships & Business Development"|t:language }}</div><div class="rows partnership-rows">
-    <article class="row partnership-row"><span class="num">01</span><div><h2>{{ "International agency relationships"|t:language }}</h2><p>{{ "We coordinate qualified buyer and property referrals across markets, with fees and co-marketing agreed in writing for each brief."|t:language }}</p></div></article>
-    <article class="row partnership-row"><span class="num">02</span><div><h2>{{ "Developer relationships"|t:language }}</h2><p>{{ "We support project visibility, buyer introductions and local coordination in Morocco, with responsibilities and commercial terms agreed for each brief."|t:language }}</p></div></article>
-    <article class="row partnership-row"><span class="num">03</span><div><h2>{{ "Commercial introductions"|t:language }}</h2><p>{{ "We connect decision-makers where there is a clear mutual fit, confirming the scope, permissions and any referral terms before an introduction."|t:language }}</p></div></article>
-    <article class="row partnership-row"><span class="num">04</span><div><h2>{{ "Local representation by agreement"|t:language }}</h2><p>{{ "When agreed, we provide on-the-ground coordination in Marrakech, including local checks and trusted provider introductions within a defined scope."|t:language }}</p></div></article>
-  </div><p class="partnership-adjacent">{{ "Our network also includes concierge and specialist business service providers when they support a clear brief."|t:language }}</p><p class="fine">{{ "Every partnership is bespoke and scoped to the brief—ensuring vetted, mutually confirmed representation before any client introduction is made."|t:language }}</p></div>
-  <div class="contact-form"><h2>{{ "Submit a partnership enquiry"|t:language }}</h2><p class="sub">{{ "Tell us about your requirements and timeline."|t:language }}</p>
-    <form method="post" action="{% url 'partnership-enquiry' %}">{% csrf_token %}<div class="fields">{% include "sitecore/partials/form_fields.html" with form=form %}</div><div class="partnership-submit"><p class="partnership-response">{{ "We review all partnership enquiries within 2 business days."|t:language }}</p><button class="btn" type="submit">{{ "Send enquiry"|t:language }} ↗</button></div></form>
+<section class="pg-head partnership-hero">
+  <div class="shell">
+    <div class="eyebrow inverse">{{ "Partnerships"|t:language }}</div>
+    <h1>{{ "Building the right relationships, here and across borders."|t:language }}</h1>
+    <p>{{ "We welcome conversations with international agencies, developers, institutional partners and independent service providers."|t:language }}</p>
+    <a class="partnership-hero-cta" href="#partnership-enquiry">{{ "Submit an enquiry"|t:language }} <span aria-hidden="true">↓</span></a>
+  </div>
+</section>
+
+<section class="hm-sec partnership-capabilities">
+  <div class="shell">
+    <div class="eyebrow">{{ "Partnerships & Business Development"|t:language }}</div>
+    <div class="partnership-grid">
+      <article class="partnership-card">
+        <span class="num">01</span>
+        <h2>{{ "Cross-Border Mandate & Referral Governance"|t:language }}</h2>
+        <p>{{ "Referral scope, representation authority and fee arrangements are documented in writing before any introduction; partners are vetted for fit across markets."|t:language }}</p>
+      </article>
+      <article class="partnership-card">
+        <span class="num">02</span>
+        <h2>{{ "Structured Co-Brokerage & Mandate Alignment"|t:language }}</h2>
+        <p>{{ "Co-brokerage and developer mandates are aligned through a defined scope, verified authority and written commercial terms before client details are shared."|t:language }}</p>
+      </article>
+      <article class="partnership-card">
+        <span class="num">03</span>
+        <h2>{{ "Commercial Introductions & Confidentiality"|t:language }}</h2>
+        <p>{{ "Decision-maker introductions follow a fit review and agreed confidentiality terms, including an NDA, before any client details are disclosed."|t:language }}</p>
+      </article>
+      <article class="partnership-card">
+        <span class="num">04</span>
+        <h2>{{ "Morocco Representation & Compliance"|t:language }}</h2>
+        <p>{{ "Local coordination is scoped to the mandate and conducted with regard to applicable Moroccan requirements; regulated services remain the responsibility of appropriately authorised professionals."|t:language }}</p>
+      </article>
+    </div>
+    <p class="partnership-adjacent">{{ "Our network also includes concierge and specialist business service providers when they support a clear brief."|t:language }}</p>
+  </div>
+</section>
+
+<section class="partnership-standards">
+  <div class="shell">
+    <div class="eyebrow">{{ "Engagement standards"|t:language }}</div>
+    <div class="partnership-standard-grid">
+      <article>
+        <span>{{ "Jurisdictional focus"|t:language }}</span>
+        <h2>{{ "Marrakech & prime Moroccan corridors."|t:language }}</h2>
+      </article>
+      <article>
+        <span>{{ "Engagement protocol"|t:language }}</span>
+        <h2>{{ "Introductions are NDA-backed; fee structures are agreed in writing; mandates are vetted before any client details are disclosed."|t:language }}</h2>
+      </article>
+      <article>
+        <span>{{ "Response standard"|t:language }}</span>
+        <h2>{{ "Direct partner review within 48 business hours."|t:language }}</h2>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="hm-sec partnership-enquiry" id="partnership-enquiry">
+  <div class="shell partnership-enquiry-layout">
+    <aside class="partnership-brief">
+      <div class="eyebrow">{{ "Before we speak"|t:language }}</div>
+      <h2>{{ "What to include in your brief"|t:language }}</h2>
+      <p>{{ "A concise brief helps us assess fit and route your enquiry to the right people."|t:language }}</p>
+      <ul>
+        <li>{{ "Mandate scope"|t:language }}</li>
+        <li>{{ "Target asset class"|t:language }}</li>
+        <li>{{ "Timeline"|t:language }}</li>
+        <li>{{ "Jurisdiction"|t:language }}</li>
+      </ul>
+    </aside>
+    <div class="contact-form partnership-form">
+      <h2>{{ "Submit a partnership enquiry"|t:language }}</h2>
+      <p class="sub">{{ "Tell us about your requirements and timeline."|t:language }}</p>
+      <form method="post" action="{% url 'partnership-enquiry' %}">
+        {% csrf_token %}
+        <div class="fields">{% include "sitecore/partials/form_fields.html" with form=form %}</div>
+        <div class="partnership-submit">
+          <button class="btn" type="submit">{{ "Send enquiry"|t:language }} <span aria-hidden="true">↗</span></button>
+        </div>
+      </form>
+    </div>
   </div>
 </section>
 {% endblock %}
