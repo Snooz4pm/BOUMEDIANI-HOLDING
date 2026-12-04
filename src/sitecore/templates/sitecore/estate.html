@@ -1,9 +1,10 @@
 {% extends "sitecore/base.html" %}
 {% load site_text %}
-{% block page_title %}BOUMEDIANI ESTATE | {{ "Property opportunities"|t:language }}{% endblock %}
+{% block page_title %}{{ "Real Estate"|t:language }} | BOUMEDIANI HOLDINGS{% endblock %}
 {% block content %}
-<section class="pg-head"><div class="shell"><div class="eyebrow inverse">BOUMEDIANI ESTATE · MARRAKECH</div><h1>{{ "Property opportunities"|t:language }}</h1><p>{{ "A coordinated real estate service for buyers, owners and developers."|t:language }}</p></div></section>
-<section class="hm-sec shell">
+<section class="pg-head estate-hero"><div class="shell"><div class="eyebrow inverse">{{ "Real Estate"|t:language }} · {{ "Marrakech · Morocco"|t:language }}</div><h1>{{ "Property, considered."|t:language }}</h1><p>{{ "Property sourcing, acquisition and sales, owner representation, marketing and transaction coordination—approached with local understanding and careful follow-through."|t:language }}</p><div class="estate-hero-actions"><a class="btn light" href="#listings">{{ "Explore Listings"|t:language }} ↓</a><a class="btn ghost" href="#property-submission">{{ "Submit a Mandate"|t:language }} ↗</a></div></div></section>
+<section class="hm-sec shell estate-listings" id="listings">
+  <div class="estate-section-heading"><div><div class="eyebrow">{{ "Current opportunities"|t:language }}</div><h2>{{ "Property opportunities"|t:language }}</h2></div><p>{{ "Browse current listings or tell us what you are looking for."|t:language }}</p></div>
   <form class="filter-form" method="get">
     <input type="hidden" name="lang" value="{{ language }}">
     <label>{{ "Property type"|t:language }}<select name="property_type"><option value="">{{ "All property types"|t:language }}</option>{% for value,label in property_types %}<option value="{{ value }}" {% if filters.property_type == value %}selected{% endif %}>{{ label|t:language }}</option>{% endfor %}</select></label>
@@ -30,15 +31,28 @@
       {% endfor %}
     </div>
   {% else %}
-    <p class="empty-state">{{ "No properties match those filters."|t:language }}</p>
+    {% if inventory_available %}
+      <p class="empty-state">{{ "No properties match those filters."|t:language }}</p>
+    {% else %}
+      <div class="offmarket-card"><div><div class="eyebrow">{{ "Private sourcing"|t:language }}</div><h3>{{ "The right property may not be listed publicly."|t:language }}</h3><p>{{ "Tell us what you are looking for and we can explore suitable off-market opportunities."|t:language }}</p></div><a class="btn" href="#buyer-enquiry">{{ "Share an acquisition brief"|t:language }} ↗</a></div>
+    {% endif %}
   {% endif %}
 </section>
-<section class="hm-sec white"><div class="shell form-columns">
-  <div class="contact-form" id="buyer-enquiry"><div class="eyebrow">{{ "For buyers"|t:language }}</div><h2>{{ "Tell us about your acquisition brief."|t:language }}</h2><p class="sub">{{ "A brief enquiry is saved to our private CRM for follow-up."|t:language }}</p>
-    <form method="post" action="{% url 'buyer-enquiry' %}">{% csrf_token %}<div class="fields">{% include "sitecore/partials/form_fields.html" with form=buyer_form %}</div><button class="btn" type="submit">{{ "Submit enquiry"|t:language }} ↗</button></form>
-  </div>
-  <div class="contact-form" id="property-submission"><div class="eyebrow">{{ "For owners and developers"|t:language }}</div><h2>{{ "Submit a property for review."|t:language }}</h2><p class="sub">{{ "Submissions are reviewed before anything is published."|t:language }}</p>
-    <form method="post" action="{% url 'property-submission' %}" enctype="multipart/form-data">{% csrf_token %}<div class="fields">{% include "sitecore/partials/form_fields.html" with form=property_form %}</div><button class="btn" type="submit">{{ "Submit property"|t:language }} ↗</button><p class="fine">{{ "The owner-submitted property is saved for administrative review and is not published automatically."|t:language }}</p></form>
+<section class="hm-sec white estate-advisory" id="advisory-hub"><div class="shell">
+  <div class="estate-section-heading"><div><div class="eyebrow">{{ "Private introductions"|t:language }}</div><h2>{{ "A clear brief starts the right conversation."|t:language }}</h2></div><p>{{ "Choose the path that best describes your enquiry."|t:language }}</p></div>
+  <div class="advisory-options">
+    <details class="advisory-option" id="buyer-enquiry" open>
+      <summary><span><span class="eyebrow">{{ "For buyers"|t:language }}</span><strong>{{ "Acquisition Brief"|t:language }}</strong></span><span class="summary-action">{{ "Open brief"|t:language }} <span aria-hidden="true">＋</span></span></summary>
+      <div class="advisory-content"><p class="sub">{{ "Tell us about your acquisition brief. A brief enquiry is saved to our private CRM for follow-up."|t:language }}</p>
+        <form method="post" action="{% url 'buyer-enquiry' %}">{% csrf_token %}{% include "sitecore/partials/estate_form_fields.html" with form=buyer_form form_kind="buyer" language=language %}<button class="btn" type="submit">{{ "Submit enquiry"|t:language }} ↗</button></form>
+      </div>
+    </details>
+    <details class="advisory-option" id="property-submission"{% if property_form.errors %} open{% endif %}>
+      <summary><span><span class="eyebrow">{{ "For owners and developers"|t:language }}</span><strong>{{ "List or submit a mandate"|t:language }}</strong></span><span class="summary-action">{{ "Open submission"|t:language }} <span aria-hidden="true">＋</span></span></summary>
+      <div class="advisory-content"><p class="sub">{{ "Submissions are reviewed before anything is published."|t:language }}</p>
+        <form method="post" action="{% url 'property-submission' %}" enctype="multipart/form-data">{% csrf_token %}{% include "sitecore/partials/estate_form_fields.html" with form=property_form form_kind="owner" language=language %}<button class="btn" type="submit">{{ "Submit property"|t:language }} ↗</button><p class="fine">{{ "The owner-submitted property is saved for administrative review and is not published automatically."|t:language }}</p></form>
+      </div>
+    </details>
   </div>
 </div></section>
 {% endblock %}

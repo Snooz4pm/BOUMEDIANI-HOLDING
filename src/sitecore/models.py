@@ -96,6 +96,8 @@ class Lead:
         PARTNERSHIP = "partnership"
         GENERAL = "general"
         BUSINESS = "business"
+        PRIVATE_CLIENT = "private_client"
+        COMMERCIAL_COORDINATION = "commercial_coordination"
 
         choices = [
             (BUYER, "Buyer"),
@@ -103,6 +105,8 @@ class Lead:
             (PARTNERSHIP, "Partnership"),
             (GENERAL, "General"),
             (BUSINESS, "Business services"),
+            (PRIVATE_CLIENT, "Private client services"),
+            (COMMERCIAL_COORDINATION, "Commercial coordination"),
         ]
 
     class Status:

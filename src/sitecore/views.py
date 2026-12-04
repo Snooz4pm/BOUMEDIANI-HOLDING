@@ -133,7 +133,7 @@ def _notify_enquiry(lead):
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [settings.NOTIFICATION_EMAIL])
         send_mail(
             f"We received your enquiry — {lead.reference}",
-            f"Thank you for contacting BOUMEDIANI HOLDING. Your reference is {lead.reference}.",
+            f"Thank you for contacting BOUMEDIANI HOLDINGS. Your reference is {lead.reference}.",
             settings.DEFAULT_FROM_EMAIL,
             [lead.email],
         )
@@ -193,20 +193,16 @@ def _form_context(request, page, form, **values):
 
 
 def home(request):
-    properties = [
-        record
-        for record in _public_properties()
-        if record.availability == Property.Availability.AVAILABLE
-    ][:3]
     return render(
         request,
         "sitecore/home.html",
-        _base_context(request, page="home", properties=properties),
+        _base_context(request, page="home"),
     )
 
 
 def estate(request):
-    properties = _public_properties()
+    all_properties = _public_properties()
+    properties = list(all_properties)
     property_type = request.GET.get("property_type", "")
     location = request.GET.get("location", "").strip()
     availability = request.GET.get("availability", "")
@@ -250,6 +246,7 @@ def estate(request):
         request,
         page="estate",
         properties=properties,
+        inventory_available=bool(all_properties),
         buyer_form=BuyerEnquiryForm(auto_id="buyer_%s"),
         property_form=PropertySubmissionForm(auto_id="property_%s"),
         filters=request.GET,
@@ -328,10 +325,21 @@ def article_detail(request, slug):
 
 
 def contact(request):
+    brief_categories = {
+        "private-client": "private_client",
+        "commercial-coordination": "commercial_coordination",
+    }
+    initial_category = brief_categories.get(request.GET.get("brief"))
     return render(
         request,
         "sitecore/contact.html",
-        _base_context(request, page="contact", form=GeneralEnquiryForm()),
+        _base_context(
+            request,
+            page="contact",
+            form=GeneralEnquiryForm(
+                initial={"category": initial_category} if initial_category else None
+            ),
+        ),
     )
 
 
@@ -347,19 +355,21 @@ def buyer_enquiry(request):
         lead = _create_lead(request, form, Lead.Category.BUYER)
         _flash_submission_result(request, lead)
         return redirect("estate")
+    public_properties = _public_properties()
     return render(
         request,
         "sitecore/estate.html",
         _base_context(
             request,
             page="estate",
-            properties=_public_properties(),
+            properties=public_properties,
+            inventory_available=bool(public_properties),
             buyer_form=form,
             property_form=PropertySubmissionForm(auto_id="property_%s"),
             filters=request.GET,
             property_types=PROPERTY_TYPES,
             availability_options=PUBLIC_AVAILABILITY_OPTIONS,
-            locations=sorted({item.location for item in _public_properties()}),
+            locations=sorted({item.location for item in public_properties}),
         ),
         status=400,
     )
@@ -374,19 +384,21 @@ def property_submission(request):
         )
     form = PropertySubmissionForm(request.POST, request.FILES, auto_id="property_%s")
     if not form.is_valid():
+        public_properties = _public_properties()
         return render(
             request,
             "sitecore/estate.html",
             _base_context(
                 request,
                 page="estate",
-                properties=_public_properties(),
+                properties=public_properties,
+                inventory_available=bool(public_properties),
                 buyer_form=BuyerEnquiryForm(auto_id="buyer_%s"),
                 property_form=form,
                 filters=request.GET,
                 property_types=PROPERTY_TYPES,
                 availability_options=PUBLIC_AVAILABILITY_OPTIONS,
-                locations=sorted({item.location for item in _public_properties()}),
+                locations=sorted({item.location for item in public_properties}),
             ),
             status=400,
         )

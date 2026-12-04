@@ -69,6 +69,12 @@ Appwrite endpoint and project ID. In the Worker's
 - `APPWRITE_API_KEY`
 - `DJANGO_SECRET_KEY` (generate a separate long random value)
 
+Preview variables contain only non-secret settings. Configure both credentials as
+encrypted Cloudflare Worker secrets for previews as well; do not put their
+values in `wrangler.jsonc`.
+The Preview environment also defines a D1 binding named `PREVIEW`; application
+records continue to use Appwrite.
+
 Set `DJANGO_ALLOWED_HOSTS` to the exact `workers.dev` hostname Cloudflare assigns
 and any custom domain you attach. If you use a custom domain, set
 `DJANGO_CSRF_TRUSTED_ORIGINS` to its full HTTPS origin, for example

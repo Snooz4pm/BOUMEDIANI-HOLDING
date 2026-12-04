@@ -1,19 +1,60 @@
 {% extends "sitecore/base.html" %}
 {% load site_text %}
-{% block page_title %}{{ "Services"|t:language }} | BOUMEDIANI HOLDING{% endblock %}
+{% block page_title %}{{ "Private Client Services"|t:language }} | BOUMEDIANI HOLDINGS{% endblock %}
 {% block content %}
-<section class="pg-head"><div class="shell"><div class="eyebrow inverse">{{ "Services"|t:language }}</div><h1>{{ "A clear brief. The right people. Coordinated next steps."|t:language }}</h1><p>{{ "We connect people, property, businesses and specialist providers around real commercial objectives."|t:language }}</p></div></section>
-<section class="hm-sec shell">
-  <div class="rows service-list">
-    <article class="row"><span class="num">01</span><div><h2>BOUMEDIANI ESTATE</h2><p>{{ "Real estate"|t:language }}</p><small>{{ "Property sourcing"|t:language }} · {{ "Buyer representation"|t:language }} · {{ "Seller mandates"|t:language }}</small><a class="text-link" href="{% url 'estate' %}">{{ "Discuss this service"|t:language }} ↗</a></div><p>{{ "A coordinated real estate service for buyers, owners and developers."|t:language }}</p></article>
-    <article class="row"><span class="num">02</span><div><h2>BOUMEDIANI SIGNAL</h2><p>{{ "Marketing and communications"|t:language }}</p></div><p>{{ "Campaigns and commercial materials that present property opportunities clearly."|t:language }} <a class="text-link" href="{% url 'contact' %}">{{ "Discuss this service"|t:language }} ↗</a></p></article>
-    <article class="row"><span class="num">03</span><div><h2>BOUMEDIANI PROJECTS</h2><p>{{ "Project coordination"|t:language }}</p></div><p>{{ "Coordination of project partners, service providers and practical milestones."|t:language }} <a class="text-link" href="{% url 'contact' %}">{{ "Discuss this service"|t:language }} ↗</a></p></article>
-    <article class="row"><span class="num">04</span><div><h2>BOUMEDIANI LINK</h2><p>{{ "Commercial introductions"|t:language }}</p></div><p>{{ "Professional introductions, referrals and commercial relationships."|t:language }} <a class="text-link" href="{% url 'contact' %}">{{ "Discuss this service"|t:language }} ↗</a></p></article>
-    <article class="row"><span class="num">05</span><div><h2>BOUMEDIANI GROWTH</h2><p>{{ "Business development"|t:language }}</p></div><p>{{ "Sales development, positioning and partnership development."|t:language }} <a class="text-link" href="{% url 'contact' %}">{{ "Discuss this service"|t:language }} ↗</a></p></article>
-    <article class="row"><span class="num">06</span><div><h2>BOUMEDIANI OPS</h2><p>{{ "Operational assistance"|t:language }}</p></div><p>{{ "Administrative follow-up and operational coordination."|t:language }} <a class="text-link" href="{% url 'contact' %}">{{ "Discuss this service"|t:language }} ↗</a></p></article>
-    <article class="row"><span class="num">07</span><div><h2>BOUMEDIANI CARE</h2><p>{{ "Concierge coordination"|t:language }}</p></div><p>{{ "Coordination of property-related assistance and specialist providers."|t:language }} <a class="text-link" href="{% url 'contact' %}">{{ "Discuss this service"|t:language }} ↗</a></p></article>
+<section class="pg-head services-hero">
+  <div class="shell">
+    <div class="eyebrow inverse">{{ "Private Client Services"|t:language }}</div>
+    <h1>{{ "Quiet execution for complex personal briefs."|t:language }}</h1>
+    <p>{{ "Discreet on-the-ground support across property, relocation, and bespoke arrangements in Marrakech and beyond—tailored to individuals and families who value clear accountability."|t:language }}</p>
+    <a class="editorial-link" href="{% url 'contact' %}?brief=private-client">{{ "Discuss your requirements"|t:language }} <span aria-hidden="true">↗</span></a>
   </div>
-  <p class="fine">{{ "BOUMEDIANI INTEL, SYSTEMS and LABS are supporting capabilities, not independent products currently offered for sale."|t:language }} {{ "SYNTRA is proposed internal infrastructure, not a public software product."|t:language }}</p>
 </section>
-<section class="hm-cta"><div class="shell"><h2>{{ "Every useful relationship starts with a clear brief."|t:language }}</h2><a class="btn light" href="{% url 'contact' %}">{{ "Contact us"|t:language }} ↗</a></div></section>
+<section class="private-story editorial-section shell">
+  <div class="private-story__heading" data-reveal>
+    <p class="editorial-kicker">{{ "Operating model"|t:language }}</p>
+    <h2>{{ "One point of coordination from initial brief to handover."|t:language }}</h2>
+  </div>
+  <div class="private-story__body" data-reveal>
+    <p>{{ "Rather than leaving you to manage separate local contacts, timelines, and follow-ups alone, we scope each mandate around your priorities, coordinate trusted local execution, and keep communication direct from start to finish."|t:language }}</p>
+    <ul class="service-lines">
+      <li><span>01</span><div><h3>{{ "Property assistance"|t:language }}</h3><p>{{ "Sourcing support, viewing coordination, due diligence logistics, and handover oversight tailored to your brief."|t:language }}</p></div></li>
+      <li><span>02</span><div><h3>{{ "Relocation coordination"|t:language }}</h3><p>{{ "Practical local setup—housing, schooling, administrative timelines, and settling-in logistics—coordinated step by step."|t:language }}</p></div></li>
+      <li><span>03</span><div><h3>{{ "Concierge arrangements"|t:language }}</h3><p>{{ "Tailored local arrangements, bookings, and day-to-day logistics handled discreetly on request."|t:language }}</p></div></li>
+      <li><span>04</span><div><h3>{{ "Independent service-provider recruitment"|t:language }}</h3><p>{{ "Identifying, vetting, and coordinating independent local specialists or contractors matched to your project needs."|t:language }}</p></div></li>
+    </ul>
+    <p class="service-lines-note">{{ "All coordination is subject to agreed scope, availability, and confirmation."|t:language }}</p>
+  </div>
+</section>
+<section class="partnership-story services-commercial" id="commercial-investment" aria-labelledby="commercial-title">
+  <div class="shell partnership-story__inner">
+    <div class="partnership-story__heading" data-reveal>
+      <p class="editorial-kicker editorial-kicker--light">{{ "Commercial & Investment Coordination"|t:language }}</p>
+      <h2 id="commercial-title">{{ "The right expertise, brought into the conversation."|t:language }}</h2>
+      <p>{{ "We identify opportunities and coordinate project steps around a clear commercial brief."|t:language }}</p>
+      <a class="editorial-link editorial-link--light" href="{% url 'contact' %}?brief=commercial-coordination">{{ "Discuss a project"|t:language }} <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="partnership-steps">
+      <article class="partnership-step" data-reveal>
+        <span>01</span>
+        <div><h3>{{ "Identify the opportunity"|t:language }}</h3><p>{{ "Clarify the objective, scope and independent expertise required."|t:language }}</p></div>
+      </article>
+      <article class="partnership-step" data-reveal>
+        <span>02</span>
+        <div><h3>{{ "Coordinate the project"|t:language }}</h3><p>{{ "Organise responsibilities and practical next steps with the relevant parties."|t:language }}</p></div>
+      </article>
+      <article class="partnership-step" data-reveal>
+        <span>03</span>
+        <div><h3>{{ "Refer to independent professionals"|t:language }}</h3><p>{{ "Where needed, we coordinate referrals to notaries, lawyers, institutional banks and technical professionals."|t:language }}</p></div>
+      </article>
+      <p class="partnership-story__note">{{ "Independent professionals and institutions remain responsible for their own regulated advice and services. BOUMEDIANI HOLDINGS does not provide investment advice or hold client funds."|t:language }}</p>
+    </div>
+  </div>
+</section>
+<section class="hm-cta">
+  <div class="shell">
+    <h2>{{ "Every useful relationship starts with a clear brief."|t:language }}</h2>
+    <a class="btn light" href="{% url 'contact' %}">{{ "Contact us"|t:language }} ↗</a>
+  </div>
+</section>
 {% endblock %}

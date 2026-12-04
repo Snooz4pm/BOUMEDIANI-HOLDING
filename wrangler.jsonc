@@ -22,6 +22,19 @@
   "python_modules": {
     "exclude": ["**/*.pyc"]
   },
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "PREVIEW",
+        "database_id": "56455106-3baa-41a3-a616-b28ce04c9b94"
+      }
+    ],
+    "vars": {
+      "APPWRITE_ENDPOINT": "https://fra.cloud.appwrite.io/v1",
+      "APPWRITE_PROJECT_ID": "6b0faaa1000c4859ec9e",
+      "DJANGO_DEBUG": "False"
+    }
+  },
   "vars": {
     "APPWRITE_ENDPOINT": "https://fra.cloud.appwrite.io/v1",
     "APPWRITE_PROJECT_ID": "6b0faaa1000c4859ec9e",

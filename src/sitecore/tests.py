@@ -111,9 +111,9 @@ class AppwriteSiteTests(SimpleTestCase):
             "country": "France",
             "preferred_location": "Marrakech",
             "property_type": "villa",
-            "budget_range": "MAD 2,000,000",
-            "intended_use": "Primary residence",
-            "acquisition_timeline": "Six months",
+            "budget_range": "2m_5m",
+            "intended_use": "primary_residence",
+            "acquisition_timeline": "6_12_months",
             "message": "Looking for a family home.",
         }
         data.update(overrides)
@@ -166,6 +166,22 @@ class AppwriteSiteTests(SimpleTestCase):
         self.assertContains(response, lead["reference"])
         self.assertContains(response, "Email notifications are not configured")
 
+    def test_estate_without_public_inventory_guides_buyers_to_off_market_brief(self):
+        response = self.client.get(reverse("estate"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "The right property may not be listed publicly.")
+        self.assertContains(response, 'href="#buyer-enquiry"')
+        self.assertNotContains(response, "No properties match those filters.")
+
+    def test_estate_with_nonmatching_filter_keeps_filter_empty_state(self):
+        self.add_property()
+
+        response = self.client.get(reverse("estate"), {"location": "Casablanca"})
+
+        self.assertContains(response, "No properties match those filters.")
+        self.assertNotContains(response, "The right property may not be listed publicly.")
+
     def test_invalid_buyer_email_is_not_saved(self):
         response = self.client.post(
             reverse("buyer-enquiry"), self.buyer_payload(email="not-an-email")
@@ -190,7 +206,7 @@ class AppwriteSiteTests(SimpleTestCase):
             "built_area_sqm": "160",
             "bedrooms": "3",
             "bathrooms": "2",
-            "ownership_authority": "Owner",
+            "ownership_authority": "owner",
             "description": "A property submitted for review.",
             "preferred_contact": "email",
         }
@@ -211,6 +227,29 @@ class AppwriteSiteTests(SimpleTestCase):
             self.client.get(reverse("property-image", args=[image["id"]])).status_code,
             404,
         )
+
+    def test_owner_price_is_discarded_when_price_on_request_is_selected(self):
+        response = self.client.post(
+            reverse("property-submission"),
+            {
+                "contact_name": "Owner Name",
+                "email": "owner@example.com",
+                "phone": "+212611111111",
+                "title": "Private Villa",
+                "location": "Marrakech",
+                "property_type": "villa",
+                "price": "2500000",
+                "price_on_request": "on",
+                "ownership_authority": "owner",
+                "description": "A property submitted for review.",
+                "preferred_contact": "email",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        property_record = self.store.list("property")[0]
+        self.assertIsNone(property_record["price"])
+        self.assertTrue(property_record["price_on_request"])
 
     def test_published_property_image_is_served_from_appwrite_storage(self):
         property_record = self.add_property()
@@ -270,7 +309,131 @@ class AppwriteSiteTests(SimpleTestCase):
 
         self.assertContains(response, "Immobilier")
         self.assertContains(response, "Partenariats")
+        self.assertContains(response, "Trois expertises. Une approche réfléchie.")
         self.assertContains(response, 'lang="fr"')
+
+    def test_primary_navigation_keeps_insights_route_in_secondary_links(self):
+        response = self.client.get(reverse("home"))
+        html = response.content.decode()
+        primary_navigation = html.split('id="desktopNav"', 1)[1].split("</nav>", 1)[0]
+
+        self.assertContains(response, "Private property.")
+        self.assertContains(response, "Commercial perspective.")
+        self.assertContains(response, "Three disciplines. One considered approach.")
+        self.assertEqual(html.count("<section"), 4)
+        self.assertEqual(html.count("<img"), 1)
+        self.assertContains(response, "marrakech-hero.webp")
+        self.assertNotContains(response, "No published property opportunities yet.")
+        self.assertNotContains(response, "No unconfirmed partner is presented as an official partner.")
+        self.assertNotContains(response, "Independent professionals provide their own services")
+        self.assertIn(reverse("estate"), primary_navigation)
+        self.assertIn(reverse("partnerships"), primary_navigation)
+        self.assertIn(reverse("services"), primary_navigation)
+        self.assertIn(reverse("contact"), primary_navigation)
+        self.assertNotIn(reverse("about"), primary_navigation)
+        self.assertNotIn(reverse("insights"), primary_navigation)
+        self.assertIn(reverse("about"), html)
+        self.assertContains(response, reverse("insights"))
+        menu_button = html.split('<button class="hamb"', 1)[1].split("</button>", 1)[0]
+        self.assertIn(">Menu", menu_button)
+        self.assertNotIn("aria-label", menu_button)
+        self.assertContains(response, "BOUMEDIANI HOLDINGS")
+        self.assertEqual(primary_navigation.count("<a "), 4)
+        self.assertNotContains(response, "<svg")
+
+    def test_homepage_disclaimers_are_on_terms_page(self):
+        response = self.client.get(reverse("terms"))
+
+        self.assertContains(response, "No unconfirmed partner is presented as an official partner.")
+        self.assertContains(
+            response,
+            "Independent professionals provide their own services and remain responsible for any regulated advice or work.",
+        )
+
+    def test_service_pages_present_external_divisions_without_internal_tools(self):
+        response = self.client.get(reverse("services"))
+        home = self.client.get(reverse("home"))
+        estate = self.client.get(reverse("estate"))
+        partnerships = self.client.get(reverse("partnerships"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Private Client Services")
+        self.assertContains(response, "Quiet execution for complex personal briefs.")
+        self.assertContains(response, "One point of coordination from initial brief to handover.")
+        self.assertContains(response, "Sourcing support, viewing coordination, due diligence logistics")
+        self.assertContains(response, "Practical local setup")
+        self.assertContains(response, "handled discreetly on request")
+        self.assertContains(response, "Identifying, vetting, and coordinating independent local specialists")
+        self.assertContains(response, "All coordination is subject to agreed scope, availability, and confirmation.")
+        self.assertContains(response, reverse("contact") + "?brief=private-client")
+        self.assertContains(response, reverse("contact") + "?brief=commercial-coordination")
+        self.assertContains(
+            response,
+            "Independent professionals and institutions remain responsible for their own regulated advice and services. BOUMEDIANI HOLDINGS does not provide investment advice or hold client funds.",
+        )
+        self.assertContains(response, "Commercial & Investment Coordination")
+        self.assertContains(estate, "Property, considered.")
+        self.assertContains(partnerships, "Cross-Border Mandate & Referral Governance")
+        self.assertContains(partnerships, "written commercial terms")
+        self.assertContains(partnerships, "Our network also includes concierge")
+        self.assertContains(partnerships, "NDA-backed")
+        self.assertContains(partnerships, "Direct partner review within 48 business hours.")
+        self.assertContains(partnerships, "What to include in your brief")
+        self.assertContains(partnerships, "Phone (optional)")
+        self.assertContains(partnerships, "Organisation (optional)")
+        self.assertContains(home, "Three disciplines. One considered approach.")
+        self.assertNotContains(response, "BOUMEDIANI SIGNAL")
+        self.assertNotContains(response, "SYNTRA")
+        self.assertContains(response, "Independent professionals and institutions")
+
+    def test_partnership_page_translates_governance_and_form_copy_into_french(self):
+        response = self.client.get(reverse("partnerships"), {"lang": "fr"})
+
+        self.assertContains(response, "Gouvernance des mandats et recommandations transfrontalières")
+        self.assertContains(response, "Normes de collaboration")
+        self.assertContains(response, "sous 48 heures ouvrées")
+        self.assertContains(response, "Éléments à inclure dans votre brief")
+        self.assertContains(response, "Type de partenaire")
+        self.assertContains(response, "Agence immobilière")
+        self.assertContains(response, "Promoteur immobilier")
+        self.assertContains(response, "Société de conciergerie")
+        self.assertContains(response, "Professionnel de l&#x27;immobilier")
+        self.assertContains(response, "Prestataire de services aux entreprises")
+        self.assertContains(response, "Partenaire de recommandation commerciale")
+        self.assertContains(response, "Autre")
+        self.assertContains(response, "Nom complet")
+        self.assertContains(response, "E-mail")
+        self.assertContains(response, "Téléphone (facultatif)")
+        self.assertContains(response, "Organisation (facultatif)")
+        self.assertContains(response, "Message")
+        self.assertContains(response, "Envoyer la demande")
+        self.assertNotContains(response, "Cross-Border Mandate & Referral Governance")
+        self.assertNotContains(response, "Partner type")
+        self.assertNotContains(response, "Real estate agency")
+        self.assertNotContains(response, "Property developer")
+        self.assertNotContains(response, "Concierge company")
+        self.assertNotContains(response, "Property professional")
+        self.assertNotContains(response, "Business service provider")
+        self.assertNotContains(response, "Commercial referral partner")
+        self.assertNotContains(response, "Direct partner review within 48 business hours.")
+
+    def test_contact_preselects_category_from_service_brief(self):
+        private_client = self.client.get(
+            reverse("contact"), {"brief": "private-client"}
+        )
+        commercial = self.client.get(
+            reverse("contact"), {"brief": "commercial-coordination"}
+        )
+        invalid = self.client.get(reverse("contact"), {"brief": "unrecognized"})
+
+        self.assertContains(
+            private_client, '<option value="private_client" selected>Private client services</option>'
+        )
+        self.assertContains(
+            commercial,
+            '<option value="commercial_coordination" selected>Commercial coordination</option>',
+        )
+        self.assertNotContains(invalid, 'value="unrecognized"')
 
     def test_public_pages_and_legal_starters_render(self):
         names = [
