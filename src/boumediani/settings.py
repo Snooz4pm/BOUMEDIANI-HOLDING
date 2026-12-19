@@ -54,6 +54,8 @@ CSRF_TRUSTED_ORIGINS = [
     for origin in [
         *_env("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(","),
         "https://*.vercel.app",
+        "https://boumedianiholding.tech",
+        "https://www.boumedianiholding.tech",
         f"https://{vercel_url}" if vercel_url else "",
     ]
     if origin.strip()
