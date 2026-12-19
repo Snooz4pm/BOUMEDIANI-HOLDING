@@ -1,59 +1,74 @@
 {% extends "sitecore/base.html" %}
 {% load static site_text %}
-{% block page_title %}BOUMEDIANI&CO | {{ "Building Value. Creating Legacy."|t:language }}{% endblock %}
+{% block page_title %}BOUMEDIANI&CO | Building Value. Creating Legacy.{% endblock %}
+{% block description %}A Moroccan business group connecting real estate, technology and finance from Marrakech.{% endblock %}
 {% block content %}
 <section class="home-hero" aria-labelledby="home-title">
   <div class="home-hero__art" aria-hidden="true">
     <img src="{% static 'sitecore/marrakech-hero.webp' %}" alt="" width="768" height="960" fetchpriority="high">
+    <span class="home-hero__art-label">MARRAKECH · MOROCCO</span>
   </div>
   <div class="home-hero__copy shell">
-    <p class="editorial-kicker editorial-kicker--light">{{ "Marrakech · Morocco"|t:language }} <span>—</span> BOUMEDIANI&CO</p>
-    <h1 id="home-title"><span>{{ "Real estate."|t:language }}</span><em>{{ "Technology. Investment."|t:language }}</em></h1>
-    <p class="home-hero__intro">{{ "An independent Moroccan business platform connecting real estate opportunities, technology and investment-led services."|t:language }}</p>
+    <p class="editorial-kicker editorial-kicker--light">Independent Moroccan business group <span>—</span> Est. Marrakech</p>
+    <h1 id="home-title"><span>Building value.</span><em>Creating legacy.</em></h1>
+    <p class="home-hero__intro">We connect property opportunities, technology and commercial relationships through one coordinated platform.</p>
     <div class="home-hero__actions">
-      <a class="editorial-link editorial-link--light" href="{% url 'estate' %}">{{ "Explore real estate"|t:language }} <span aria-hidden="true">↗</span></a>
-      <a class="editorial-link editorial-link--quiet" href="{% url 'partnerships' %}">{{ "Partnerships"|t:language }}</a>
+      <a class="editorial-link editorial-link--light" href="{% url 'estate' %}">Explore MOROVEL <span aria-hidden="true">↗</span></a>
+      <a class="editorial-link editorial-link--quiet" href="{% url 'about' %}">Discover the group</a>
     </div>
+    <div class="home-hero__index"><span>01 / 03</span><span>Real estate · Technology · Finance</span></div>
   </div>
 </section>
 
+<section class="home-proof shell" aria-label="Group overview">
+  <div><span class="proof-number">01</span><span class="proof-label">MOROVEL</span><span class="proof-detail">Real estate</span></div>
+  <div><span class="proof-number">02</span><span class="proof-label">ATLAS DEV</span><span class="proof-detail">Technology & development</span></div>
+  <div><span class="proof-number">03</span><span class="proof-label">FINANCE</span><span class="proof-detail">Finance & investment</span></div>
+  <p>One group. Three complementary disciplines. A clear point of contact.</p>
+</section>
+
 <section class="home-philosophy editorial-section shell" id="perspective" aria-labelledby="perspective-title">
-  <p class="editorial-kicker">{{ "Our approach"|t:language }}</p>
+  <p class="editorial-kicker">The perspective</p>
   <div class="home-philosophy__copy">
-    <h2 id="perspective-title">{{ "Clarity before commitment."|t:language }} <em>{{ "Coordination through execution."|t:language }}</em></h2>
-    <p>{{ "We start with a clear brief, then connect clients with relevant property opportunities, commercial relationships and independent professionals."|t:language }}</p>
+    <h2 id="perspective-title">Local understanding. <em>Long-term thinking.</em></h2>
+    <p>From Marrakech, BOUMEDIANI&CO develops practical relationships between people, assets and ideas. Each engagement starts with a defined brief, clear responsibilities and considered execution.</p>
+    <a class="editorial-link" href="{% url 'about' %}">How we work <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 
 <section class="home-pillars editorial-section shell" aria-labelledby="pillars-title">
   <div class="home-pillars__heading">
-    <p class="editorial-kicker">{{ "Our capabilities"|t:language }}</p>
-    <h2 id="pillars-title">{{ "Three divisions. One shared ambition."|t:language }}</h2>
+    <p class="editorial-kicker">The group</p>
+    <h2 id="pillars-title">Three divisions. One shared ambition.</h2>
   </div>
   <div class="home-pillars__grid">
     <article class="home-pillar">
-      <h3>MOROVEL — {{ "Real Estate"|t:language }}</h3>
-      <p>{{ "MOROVEL brings together property sourcing, acquisition, sales and owner representation across Morocco."|t:language }}</p>
-      <a class="editorial-link" href="{% url 'estate' %}">{{ "Explore real estate"|t:language }} <span aria-hidden="true">↗</span></a>
+      <span class="division-index">DIVISION 01</span>
+      <h3>MOROVEL <i>— Real Estate</i></h3>
+      <p>Property sourcing, acquisition and sales, owner representation and carefully coordinated opportunities across Morocco.</p>
+      <a class="editorial-link" href="{% url 'estate' %}">Explore real estate <span aria-hidden="true">↗</span></a>
     </article>
     <article class="home-pillar">
-      <h3>ATLAS DEV — {{ "Technology & Development"|t:language }}</h3>
-      <p>{{ "ATLAS DEV develops digital products, technology infrastructure and practical tools for business growth."|t:language }}</p>
-      <a class="editorial-link" href="{% url 'contact' %}">{{ "Discuss a technology project"|t:language }} <span aria-hidden="true">↗</span></a>
+      <span class="division-index">DIVISION 02</span>
+      <h3>ATLAS DEV <i>— Technology</i></h3>
+      <p>Digital products, software development, business automation and technology infrastructure built around real operating needs.</p>
+      <a class="editorial-link" href="{% url 'partnerships' %}">Explore technology <span aria-hidden="true">↗</span></a>
     </article>
     <article class="home-pillar">
-      <h3>FINANCE — {{ "Finance & Investment"|t:language }}</h3>
-      <p>{{ "FINANCE focuses on financial coordination, investment opportunities and disciplined commercial development."|t:language }}</p>
-      <a class="editorial-link" href="{% url 'contact' %}">{{ "Discuss an investment project"|t:language }} <span aria-hidden="true">↗</span></a>
+      <span class="division-index">DIVISION 03</span>
+      <h3>FINANCE <i>— Investment</i></h3>
+      <p>Commercial coordination, opportunity assessment and introductions to independent financial and professional institutions.</p>
+      <a class="editorial-link" href="{% url 'services' %}">Explore finance <span aria-hidden="true">↗</span></a>
     </article>
   </div>
 </section>
 
 <section class="home-contact" aria-labelledby="home-contact-title">
   <div class="shell home-contact__inner">
-    <p class="editorial-kicker editorial-kicker--light">{{ "Direct contact"|t:language }}</p>
-    <h2 id="home-contact-title">{{ "Every considered move begins with a conversation."|t:language }}</h2>
-    <a class="editorial-link editorial-link--light" href="{% url 'contact' %}">{{ "Start a conversation"|t:language }} <span aria-hidden="true">↗</span></a>
+    <p class="editorial-kicker editorial-kicker--light">The next step</p>
+    <h2 id="home-contact-title">Good work begins with a clear conversation.</h2>
+    <p class="home-contact__copy">Tell us what you are building, buying or looking to develop.</p>
+    <a class="editorial-link editorial-link--light" href="{% url 'contact' %}">Start a conversation <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 {% endblock %}
