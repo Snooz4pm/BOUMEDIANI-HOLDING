@@ -1,10 +1,10 @@
 {% extends "sitecore/base.html" %}
 {% load site_text %}
-{% block page_title %}{{ "Real Estate"|t:language }} | BOUMEDIANI HOLDINGS{% endblock %}
+{% block page_title %}{{ "Real Estate"|t:language }} | BOUMEDIANI&CO{% endblock %}
 {% block content %}
-<section class="pg-head estate-hero"><div class="shell"><div class="eyebrow inverse">{{ "Real Estate"|t:language }} · {{ "Marrakech · Morocco"|t:language }}</div><h1>{{ "Property, considered."|t:language }}</h1><p>{{ "Property sourcing, acquisition and sales, owner representation, marketing and transaction coordination—approached with local understanding and careful follow-through."|t:language }}</p><div class="estate-hero-actions"><a class="btn light" href="#listings">{{ "Explore Listings"|t:language }} ↓</a><a class="btn ghost" href="#property-submission">{{ "Submit a Mandate"|t:language }} ↗</a></div></div></section>
+<section class="pg-head estate-hero"><div class="shell"><div class="eyebrow inverse">MOROVEL · {{ "Marrakech · Morocco"|t:language }}</div><h1>{{ "Property, considered."|t:language }}</h1><p>{{ "Property sourcing, acquisition and sales, owner representation, marketing and transaction coordination—approached with local understanding and careful follow-through."|t:language }}</p><div class="estate-hero-actions"><a class="btn light" href="#listings">{{ "Explore Listings"|t:language }} ↓</a><a class="btn ghost" href="#property-submission">{{ "Submit a Mandate"|t:language }} ↗</a></div></div></section>
 <section class="hm-sec shell estate-listings" id="listings">
-  <div class="estate-section-heading"><div><div class="eyebrow">{{ "Current opportunities"|t:language }}</div><h2>{{ "Property opportunities"|t:language }}</h2></div><p>{{ "Browse current listings or tell us what you are looking for."|t:language }}</p></div>
+  <div class="estate-section-heading"><div><div class="eyebrow">{{ "MOROVEL · Current opportunities"|t:language }}</div><h2>{{ "Property opportunities"|t:language }}</h2></div><p>{{ "Browse current listings or tell us what you are looking for."|t:language }}</p></div>
   <form class="filter-form" method="get">
     <input type="hidden" name="lang" value="{{ language }}">
     <label>{{ "Property type"|t:language }}<select name="property_type"><option value="">{{ "All property types"|t:language }}</option>{% for value,label in property_types %}<option value="{{ value }}" {% if filters.property_type == value %}selected{% endif %}>{{ label|t:language }}</option>{% endfor %}</select></label>
