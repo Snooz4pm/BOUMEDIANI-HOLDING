@@ -40,9 +40,9 @@
   </div>
 </header>
 <nav class="mobile-nav" id="mobileNav" aria-label="{{ 'Mobile navigation'|t:language }}">
-  <a href="{% url 'estate' %}"{% if page == 'estate' %} aria-current="page"{% endif %}>{{ "Real Estate"|t:language }}</a>
-  <a href="{% url 'partnerships' %}"{% if page == 'partnerships' %} aria-current="page"{% endif %}>{{ "Partnerships"|t:language }}</a>
-  <a href="{% url 'services' %}"{% if page == 'services' %} aria-current="page"{% endif %}>{{ "Private Client Services"|t:language }}</a>
+  <a href="{% url 'estate' %}"{% if page == 'estate' %} aria-current="page"{% endif %}>{{ "MOROVEL · Real Estate"|t:language }}</a>
+  <a href="{% url 'partnerships' %}"{% if page == 'partnerships' %} aria-current="page"{% endif %}>{{ "ATLAS DEV · Technology"|t:language }}</a>
+  <a href="{% url 'services' %}"{% if page == 'services' %} aria-current="page"{% endif %}>{{ "FINANCE · Investment"|t:language }}</a>
   <a href="{% url 'contact' %}"{% if page == 'contact' %} aria-current="page"{% endif %}>{{ "Contact"|t:language }}</a>
 </nav>
 {% if messages %}
