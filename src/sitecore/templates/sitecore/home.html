@@ -1,15 +1,15 @@
 {% extends "sitecore/base.html" %}
 {% load static site_text %}
-{% block page_title %}BOUMEDIANI HOLDINGS | {{ "Building Value. Creating Legacy."|t:language }}{% endblock %}
+{% block page_title %}BOUMEDIANI&CO | {{ "Building Value. Creating Legacy."|t:language }}{% endblock %}
 {% block content %}
 <section class="home-hero" aria-labelledby="home-title">
   <div class="home-hero__art" aria-hidden="true">
     <img src="{% static 'sitecore/marrakech-hero.webp' %}" alt="" width="768" height="960" fetchpriority="high">
   </div>
   <div class="home-hero__copy shell">
-    <p class="editorial-kicker editorial-kicker--light">{{ "Marrakech · Morocco"|t:language }} <span>—</span> BOUMEDIANI HOLDINGS</p>
+    <p class="editorial-kicker editorial-kicker--light">{{ "Marrakech · Morocco"|t:language }} <span>—</span> BOUMEDIANI&CO</p>
     <h1 id="home-title"><span>{{ "Private property."|t:language }}</span><em>{{ "Commercial perspective."|t:language }}</em></h1>
-    <p class="home-hero__intro">{{ "Real estate, commercial development and private client services, coordinated from Marrakech with care and clarity."|t:language }}</p>
+    <p class="home-hero__intro">{{ "An independent Moroccan business platform connecting real estate opportunities, technology and investment-led services."|t:language }}</p>
     <div class="home-hero__actions">
       <a class="editorial-link editorial-link--light" href="{% url 'estate' %}">{{ "Explore real estate"|t:language }} <span aria-hidden="true">↗</span></a>
       <a class="editorial-link editorial-link--quiet" href="{% url 'partnerships' %}">{{ "Partnerships"|t:language }}</a>
@@ -28,23 +28,23 @@
 <section class="home-pillars editorial-section shell" aria-labelledby="pillars-title">
   <div class="home-pillars__heading">
     <p class="editorial-kicker">{{ "Our capabilities"|t:language }}</p>
-    <h2 id="pillars-title">{{ "Three disciplines. One considered approach."|t:language }}</h2>
+    <h2 id="pillars-title">{{ "Three divisions. One shared ambition."|t:language }}</h2>
   </div>
   <div class="home-pillars__grid">
     <article class="home-pillar">
       <h3>{{ "Real Estate"|t:language }}</h3>
-      <p>{{ "Property sourcing, acquisition and sales, owner representation, marketing and transaction coordination."|t:language }}</p>
+      <p>{{ "MOROVEL brings together property sourcing, acquisition, sales and owner representation across Morocco."|t:language }}</p>
       <a class="editorial-link" href="{% url 'estate' %}">{{ "Explore real estate"|t:language }} <span aria-hidden="true">↗</span></a>
     </article>
     <article class="home-pillar">
       <h3>{{ "Partnerships"|t:language }}</h3>
-      <p>{{ "International agency partnerships, developer relationships, commercial introductions and local representation."|t:language }}</p>
-      <a class="editorial-link" href="{% url 'partnerships' %}">{{ "Explore partnerships"|t:language }} <span aria-hidden="true">↗</span></a>
+      <p>{{ "ATLAS DEV develops digital products, technology infrastructure and practical tools for business growth."|t:language }}</p>
+      <a class="editorial-link" href="{% url 'partnerships' %}">{{ "Explore technology"|t:language }} <span aria-hidden="true">↗</span></a>
     </article>
     <article class="home-pillar">
       <h3>{{ "Private Client Services"|t:language }}</h3>
-      <p>{{ "Personalised property assistance, relocation coordination, concierge arrangements and independent service-provider recruitment."|t:language }}</p>
-      <a class="editorial-link" href="{% url 'services' %}">{{ "Explore private client services"|t:language }} <span aria-hidden="true">↗</span></a>
+      <p>{{ "FINANCE focuses on financial coordination, investment opportunities and disciplined commercial development."|t:language }}</p>
+      <a class="editorial-link" href="{% url 'services' %}">{{ "Explore finance"|t:language }} <span aria-hidden="true">↗</span></a>
     </article>
   </div>
 </section>
