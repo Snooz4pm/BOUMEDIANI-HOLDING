@@ -1,60 +1,45 @@
 {% extends "sitecore/base.html" %}
 {% load site_text %}
-{% block page_title %}{{ "Private Client Services"|t:language }} | BOUMEDIANI HOLDINGS{% endblock %}
+{% block page_title %}FINANCE · Finance & Investment | BOUMEDIANI&CO{% endblock %}
 {% block content %}
 <section class="pg-head services-hero">
   <div class="shell">
-    <div class="eyebrow inverse">{{ "Private Client Services"|t:language }}</div>
-    <h1>{{ "Quiet execution for complex personal briefs."|t:language }}</h1>
-    <p>{{ "Discreet on-the-ground support across property, relocation, and bespoke arrangements in Marrakech and beyond—tailored to individuals and families who value clear accountability."|t:language }}</p>
-    <a class="editorial-link" href="{% url 'contact' %}?brief=private-client">{{ "Discuss your requirements"|t:language }} <span aria-hidden="true">↗</span></a>
+    <div class="eyebrow inverse">Division 03 · FINANCE</div>
+    <h1>Commercial clarity for considered decisions.</h1>
+    <p>We support the coordination of commercial opportunities and connect clients with independent financial, legal and technical professionals when specialist expertise is required.</p>
+    <a class="editorial-link" href="{% url 'contact' %}?brief=finance">Discuss a commercial brief <span aria-hidden="true">↗</span></a>
   </div>
 </section>
-<section class="private-story editorial-section shell">
-  <div class="private-story__heading" data-reveal>
-    <p class="editorial-kicker">{{ "Operating model"|t:language }}</p>
-    <h2>{{ "One point of coordination from initial brief to handover."|t:language }}</h2>
+<section class="hm-sec shell private-story">
+  <div class="private-story__heading">
+    <p class="editorial-kicker">The role</p>
+    <h2>Bring the right information and people to the table.</h2>
   </div>
-  <div class="private-story__body" data-reveal>
-    <p>{{ "Rather than leaving you to manage separate local contacts, timelines, and follow-ups alone, we scope each mandate around your priorities, coordinate trusted local execution, and keep communication direct from start to finish."|t:language }}</p>
+  <div class="private-story__body">
+    <p>Each engagement is scoped around a defined objective. We help organise the commercial context, identify relevant counterparties and coordinate introductions without replacing independent professional advice.</p>
     <ul class="service-lines">
-      <li><span>01</span><div><h3>{{ "Property assistance"|t:language }}</h3><p>{{ "Sourcing support, viewing coordination, due diligence logistics, and handover oversight tailored to your brief."|t:language }}</p></div></li>
-      <li><span>02</span><div><h3>{{ "Relocation coordination"|t:language }}</h3><p>{{ "Practical local setup—housing, schooling, administrative timelines, and settling-in logistics—coordinated step by step."|t:language }}</p></div></li>
-      <li><span>03</span><div><h3>{{ "Concierge arrangements"|t:language }}</h3><p>{{ "Tailored local arrangements, bookings, and day-to-day logistics handled discreetly on request."|t:language }}</p></div></li>
-      <li><span>04</span><div><h3>{{ "Independent service-provider recruitment"|t:language }}</h3><p>{{ "Identifying, vetting, and coordinating independent local specialists or contractors matched to your project needs."|t:language }}</p></div></li>
+      <li><span>01</span><div><h3>Opportunity coordination</h3><p>Clarify the project, commercial objective, stakeholders and information needed for review.</p></div></li>
+      <li><span>02</span><div><h3>Financial institution introductions</h3><p>Coordinate introductions to banks and financing partners where relevant and subject to their own eligibility and assessment.</p></div></li>
+      <li><span>03</span><div><h3>Investment project support</h3><p>Organise project information and connect stakeholders with qualified independent advisers.</p></div></li>
+      <li><span>04</span><div><h3>Commercial follow-through</h3><p>Keep agreed responsibilities, documents and next steps organised throughout the process.</p></div></li>
     </ul>
-    <p class="service-lines-note">{{ "All coordination is subject to agreed scope, availability, and confirmation."|t:language }}</p>
   </div>
 </section>
-<section class="partnership-story services-commercial" id="commercial-investment" aria-labelledby="commercial-title">
+<section class="partnership-story services-commercial">
   <div class="shell partnership-story__inner">
-    <div class="partnership-story__heading" data-reveal>
-      <p class="editorial-kicker editorial-kicker--light">{{ "Commercial & Investment Coordination"|t:language }}</p>
-      <h2 id="commercial-title">{{ "The right expertise, brought into the conversation."|t:language }}</h2>
-      <p>{{ "We identify opportunities and coordinate project steps around a clear commercial brief."|t:language }}</p>
-      <a class="editorial-link editorial-link--light" href="{% url 'contact' %}?brief=commercial-coordination">{{ "Discuss a project"|t:language }} <span aria-hidden="true">↗</span></a>
+    <div class="partnership-story__heading">
+      <p class="editorial-kicker editorial-kicker--light">Our standard</p>
+      <h2>Clear scope. Verified information. Written terms.</h2>
+      <p>We aim to make complex conversations easier to coordinate, while keeping professional responsibilities clear.</p>
+      <a class="editorial-link editorial-link--light" href="{% url 'contact' %}?brief=finance">Start a conversation <span aria-hidden="true">↗</span></a>
     </div>
     <div class="partnership-steps">
-      <article class="partnership-step" data-reveal>
-        <span>01</span>
-        <div><h3>{{ "Identify the opportunity"|t:language }}</h3><p>{{ "Clarify the objective, scope and independent expertise required."|t:language }}</p></div>
-      </article>
-      <article class="partnership-step" data-reveal>
-        <span>02</span>
-        <div><h3>{{ "Coordinate the project"|t:language }}</h3><p>{{ "Organise responsibilities and practical next steps with the relevant parties."|t:language }}</p></div>
-      </article>
-      <article class="partnership-step" data-reveal>
-        <span>03</span>
-        <div><h3>{{ "Refer to independent professionals"|t:language }}</h3><p>{{ "Where needed, we coordinate referrals to notaries, lawyers, institutional banks and technical professionals."|t:language }}</p></div>
-      </article>
-      <p class="partnership-story__note">{{ "Independent professionals and institutions remain responsible for their own regulated advice and services. BOUMEDIANI HOLDINGS does not provide investment advice or hold client funds."|t:language }}</p>
+      <article class="partnership-step"><span>01</span><div><h3>Define the brief</h3><p>Understand the project, objective and parties involved.</p></div></article>
+      <article class="partnership-step"><span>02</span><div><h3>Coordinate expertise</h3><p>Bring relevant independent professionals into the process.</p></div></article>
+      <article class="partnership-step"><span>03</span><div><h3>Track next steps</h3><p>Keep agreed actions and responsibilities visible.</p></div></article>
+      <p class="partnership-story__note">BOUMEDIANI&CO does not provide regulated financial, legal or investment advice, guarantee financing or hold client funds. Any regulated service is provided by the relevant authorised institution or independent professional.</p>
     </div>
   </div>
 </section>
-<section class="hm-cta">
-  <div class="shell">
-    <h2>{{ "Every useful relationship starts with a clear brief."|t:language }}</h2>
-    <a class="btn light" href="{% url 'contact' %}">{{ "Contact us"|t:language }} ↗</a>
-  </div>
-</section>
+<section class="hm-cta"><div class="shell"><h2>A sound decision starts with a clear brief.</h2><a class="btn light" href="{% url 'contact' %}">Contact FINANCE ↗</a></div></section>
 {% endblock %}
