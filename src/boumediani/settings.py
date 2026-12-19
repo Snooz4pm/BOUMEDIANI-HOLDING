@@ -41,6 +41,8 @@ ALLOWED_HOSTS = [
     for host in [
         *_env("DJANGO_ALLOWED_HOSTS", "").split(","),
         ".vercel.app",
+        "boumedianiholding.tech",
+        "www.boumedianiholding.tech",
         vercel_url,
         "localhost",
         "127.0.0.1",
